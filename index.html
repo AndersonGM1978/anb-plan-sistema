@@ -1,0 +1,2415 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<title>ANB PLAN | Gestão Inteligente</title>
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ANB PLAN">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+<style>
+
+:root{--bg:#071426;--panel:#0b1d33;--panel2:#102641;--line:#183b5b;--blue:#168fe0;--cyan:#12c9e8;--text:#e8f4ff;--muted:#8aa7c2;--green:#12c99a;--amber:#f5a623;--red:#f16d7a;--shadow:0 16px 40px #0005}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#12385a 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:#08182b;border-right:1px solid var(--line);padding:22px 14px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.side>*{flex-shrink:0}
+.brand{padding:8px 10px 20px;border-bottom:1px solid var(--line);text-align:center}
+.brand img{width:100%;max-width:190px;max-height:112px;object-fit:contain;filter:drop-shadow(0 0 12px #00aaff35)}
+.brand small{display:block;color:#9ab6d0;margin-top:5px;letter-spacing:.5px}
+.nav{display:grid;gap:6px}
+.nav button{border:1px solid transparent;background:transparent;color:#b9cee2;text-align:left;padding:12px 13px;border-radius:11px;display:flex;gap:12px;align-items:center}
+.nav button:hover,.nav button.active{background:linear-gradient(100deg,#0c4776,#0b2c4b);border-color:#167fc0;color:white;box-shadow:inset 3px 0 var(--cyan)}
+.nav .ico{width:22px;text-align:center;font-size:18px}
+.sidefoot{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--muted);font-size:12px}
+.main{min-width:0}
+.top{height:82px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 30px;background:#08182bd9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.welcome strong{font-size:19px}
+.welcome span{display:block;color:var(--muted);font-size:13px}
+.topright{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:13px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--cyan));font-weight:800;color:#041326}
+.content{padding:28px;max-width:1600px;margin:auto}
+.view{display:none}.view.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.heading h1{font-size:25px;margin:0}
+.heading p{color:var(--muted);margin:4px 0 0}
+.btn{border:1px solid #23618c;border-radius:9px;padding:10px 15px;color:white;background:#104c79}
+.btn.primary{background:linear-gradient(120deg,#0877bd,#0aaed0);border:0}
+.btn.ghost{background:transparent;color:#c6d9ea;border-color:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:18px}
+.stat,.panel,.module-card{background:linear-gradient(145deg,#102641,#0b1c31);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.stat{padding:18px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:95px;height:95px;border-radius:50%;right:-28px;top:-34px;background:#0b9ed51c}
+.stat .label{color:var(--muted);font-size:12px}
+.stat .value{font-size:30px;font-weight:750;margin:8px 0 2px}
+.stat .hint{font-size:12px;color:var(--cyan)}
+.grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:16px}
+.panel{padding:19px;min-width:0}
+.panel h2{font-size:16px;margin:0 0 16px}
+.empty{border:1px dashed #285174;border-radius:11px;padding:28px 15px;text-align:center;color:var(--muted);font-size:13px}
+.empty b{display:block;color:#d7e8f6;margin-bottom:5px}
+.barrows{display:grid;gap:14px}
+.barrow{display:grid;grid-template-columns:95px 1fr 25px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.track{height:9px;border-radius:10px;background:#18334e;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:10px}
+.statuslist{display:grid;gap:12px}
+.statusline{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--cyan)}
+.activity{display:grid;gap:0}
+.activity div{padding:12px 0;border-bottom:1px solid #18344e;color:var(--muted);font-size:13px}
+.activity div:last-child{border:0}
+.activity b{color:var(--text);display:block}
+.settings-layout{display:grid;grid-template-columns:220px 1fr;gap:16px}
+.settings-menu{display:grid;align-content:start;gap:5px}
+.settings-menu button{padding:11px;text-align:left;color:#b9cee2;background:transparent;border:1px solid transparent;border-radius:9px}
+.settings-menu button.active,.settings-menu button:hover{background:#10304c;border-color:#245477;color:white}
+.settings-panel{background:linear-gradient(145deg,#102641,#0b1c31);border:1px solid var(--line);border-radius:15px;padding:22px}
+.settings-panel h2{margin:0 0 5px}
+.muted{color:var(--muted);font-size:13px;margin:0 0 20px}
+.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:#a8bfd4}
+.field input,.field select,.field textarea{width:100%;background:#071629;border:1px solid #285174;border-radius:8px;padding:11px;color:var(--text);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan)}
+.logo-preview{background:#071629;border:1px dashed #2b5b7b;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:center;min-height:130px}
+.logo-preview img{max-width:230px;max-height:100px;object-fit:contain}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.notice{border-left:3px solid var(--amber);background:#392b132b;padding:12px 14px;border-radius:7px;color:#e8d3a8;font-size:13px;margin-top:16px}
+.tag{display:inline-block;padding:4px 9px;border-radius:20px;background:#0b5a4a;color:#7ff0cd;font-size:11px}
+.footnote{color:var(--muted);font-size:12px;margin-top:14px}
+.mobile-head{display:none}
+.client-layout{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(340px,1.1fr);gap:16px;align-items:start}
+.client-form-panel h2,.client-list h2{margin-top:0}
+.client-form-panel .fieldgrid{margin-top:16px}
+.client-search{width:min(100%,280px);background:#07182b;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px}
+.client-list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.client-list{display:grid;gap:10px}
+.client-item{border:1px solid var(--line);background:#0a1b30;border-radius:12px;padding:13px;display:grid;gap:8px}
+.client-item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.client-item strong{font-size:15px}
+.client-meta{display:flex;flex-wrap:wrap;gap:7px 14px;color:var(--muted);font-size:13px}
+.client-actions{display:flex;gap:7px;flex-wrap:wrap}
+.client-actions button{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#102641;color:var(--text)}
+.client-actions .danger{color:#ff9aa5;border-color:#713b4b}
+.client-type{font-size:11px;color:#8edff3;border:1px solid #1d6078;border-radius:20px;padding:3px 8px;white-space:nowrap}
+.client-empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.field textarea{width:100%;padding:11px 12px;background:#07172a;border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;resize:vertical}
+.client-item-details{margin-top:8px;color:var(--muted);font-size:.9rem}
+.client-item .client-actions{margin-top:12px}
+.tech-checklist{display:grid;gap:10px}
+.tech-checklist label{display:flex;align-items:center;gap:9px;color:#c9deee}
+.tech-checklist input[type=checkbox]{accent-color:#12c9e8;width:17px;height:17px}
+.tech-record-card{border:1px solid var(--line);background:#0a1b30;border-radius:12px;padding:14px;display:grid;gap:9px}
+.tech-record-card h3{margin:0;font-size:15px}
+.tech-record-card .record-meta{font-size:12px;color:var(--muted)}
+.tech-record-card p{margin:0;color:#c4d8e9;white-space:pre-wrap;font-size:13px}
+.tech-record-card .client-actions{margin-top:3px}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#toastBox{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12c99a;color:#041326;padding:11px 20px;border-radius:30px;font-weight:700;z-index:99;display:none;max-width:90vw}
+#pdfBox{position:fixed;inset:0;background:#000d;z-index:60;display:none;overflow:auto;padding:14px}
+#pdfBox.on{display:block}
+.pdfbar{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.pdfpaper{background:#fff;color:#111;width:794px;max-width:none;margin:0 auto;padding:30px;font:13px/1.45 Arial,sans-serif}
+.pdfpaper h1{font-size:22px;margin:0;color:#0b4f80}
+.pdfpaper table{width:100%;border-collapse:collapse;margin:12px 0}
+.pdfpaper th{background:#0b2c4b;color:#fff;padding:7px;text-align:left;font-size:11px}
+.pdfpaper td{padding:7px;border-bottom:1px solid #dde7f0}
+.pdfpaper .r{text-align:right}
+.pdfpaper .tot{font-size:17px;font-weight:700;color:#0b7f62;text-align:right}
+.pdfpaper small{color:#667}
+.irow{display:grid;grid-template-columns:2fr 70px 70px 90px 34px;gap:6px;margin-bottom:6px}
+.irow input,.irow select{padding:9px 6px;background:#071629;border:1px solid #285174;border-radius:8px;color:var(--text)}
+.client-actions a.wa{border:1px solid #1f8f5f;background:#0e3a2b;color:#7dffc8;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700;text-decoration:none}
+#phBox{position:fixed;inset:0;background:#000e;z-index:61;display:none;overflow:auto;padding:14px}
+#phBox.on{display:block}
+#phBox.inl{position:static;inset:auto;background:#0a1d33;border:1px solid #1f4468;border-radius:12px;padding:12px;margin-top:10px;overflow:visible}
+#phBox h3{margin:12px 0 6px;font-size:14px}
+.phgrid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.phgrid figure{margin:0;width:110px}
+.phgrid img{width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.phgrid img.big{position:fixed;inset:5%;width:90%;height:90%;object-fit:contain;z-index:70;background:#000;cursor:zoom-out}
+.phgrid figcaption{font-size:10px;color:#9ab}
+.phgrid figcaption button{background:none;border:0;color:#f16d7a;cursor:pointer}
+.qsel{padding:6px;border-radius:7px;background:#071629;color:#e8f4ff;border:1px solid #285174}
+.phbtn{pointer-events:auto!important;opacity:1!important}
+#syncChip{padding:4px 9px;border:1px solid var(--line);border-radius:20px;font-size:11px}
+#roBanner{display:none;background:#3a2a08;color:#f5c26b;padding:9px 14px;font-size:13px;text-align:center}
+.ro #roBanner{display:block}
+.stab{display:none}.stab.active{display:block}
+.colab [data-view=financeiro],.colab [data-view=relatorios],.colab [data-view=config]{display:none!important}
+#lockScreen{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at 50% 20%,#12385a 0,transparent 50%),#071426;display:flex;align-items:center;justify-content:center;padding:20px}
+#lockScreen.hidden{display:none}
+.lock-box{width:min(100%,360px);background:linear-gradient(145deg,#102641,#0b1c31);border:1px solid #183b5b;border-radius:18px;padding:28px 24px;box-shadow:0 20px 50px #0006;text-align:center}
+.lock-box img{max-width:140px;max-height:80px;object-fit:contain;margin-bottom:12px}
+.lock-box h2{margin:0 0 6px;font-size:20px}
+.lock-box p{color:#8aa7c2;font-size:13px;margin:0 0 18px}
+.lock-box input{width:100%;padding:14px;border-radius:10px;border:1px solid #285174;background:#071629;color:#e8f4ff;text-align:center;font-size:22px;letter-spacing:8px;outline:none}
+.lock-box input:focus{border-color:#12c9e8}
+.lock-box .lock-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.lock-box .err{color:#f16d7a;font-size:13px;min-height:18px;margin-top:8px}
+.lock-box .hint{color:#8aa7c2;font-size:12px;margin-top:12px}
+.mirow{display:grid;grid-template-columns:2fr 70px 80px 90px 34px;gap:6px;margin-bottom:6px}
+.mirow input,.mirow select{padding:9px 6px;background:#071629;border:1px solid #285174;border-radius:8px;color:var(--text);width:100%}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr 1fr}.grid .wide{grid-column:1/-1}}
+@media(max-width:900px){.client-layout{grid-template-columns:1fr}.client-list-head{align-items:flex-start;flex-direction:column}.client-search{width:100%}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:10;left:-260px;top:0;height:100vh;height:100dvh;overflow-y:auto;width:248px;transition:left .2s;box-shadow:var(--shadow)}.side.open{left:0}.mobile-head{display:block;border:1px solid var(--line);background:#102641;color:white;border-radius:8px;padding:7px 10px}.top{padding:0 14px;height:70px}.topright .date{display:none}.content{padding:18px 13px}.welcome strong{font-size:15px}.welcome span{font-size:11px}.stats{gap:9px}.stat{padding:13px}.stat .value{font-size:24px}.grid,.settings-layout{grid-template-columns:1fr}.settings-menu{grid-template-columns:1fr 1fr}.heading{align-items:flex-start;flex-direction:column}.fieldgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media(max-width:640px){.pdfpaper{zoom:.45}.irow,.mirow{grid-template-columns:1fr 1fr}.irow input:first-child,.mirow input:first-child{grid-column:1/-1}}
+
+
+.mirow-cat{grid-template-columns:1.1fr 1.4fr 64px 72px 80px 34px !important}
+@media(max-width:640px){.mirow-cat{grid-template-columns:1fr 1fr !important}.mirow-cat select:first-child,.mirow-cat input[data-k="n"]{grid-column:1/-1}}
+
+
+#installBanner{display:none;position:fixed;left:12px;right:12px;bottom:16px;z-index:150;
+  background:linear-gradient(145deg,#102641,#0b1c31);border:1px solid #183b5b;border-radius:14px;
+  padding:14px 16px;box-shadow:0 12px 40px #0008;align-items:center;gap:12px;flex-wrap:wrap}
+#installBanner.show{display:flex}
+#installBanner p{margin:0;flex:1;font-size:13px;color:#c6d9ea}
+#installBanner strong{display:block;color:#e8f4ff;margin-bottom:2px}
+
+</style>
+</head>
+<body>
+
+<div id="installBanner">
+  <p><strong>Instalar ANB PLAN</strong>Adicione à tela inicial para usar como aplicativo.</p>
+  <button class="btn primary" type="button" id="installBtn">Instalar</button>
+  <button class="btn ghost" type="button" id="installDismiss">Agora não</button>
+</div>
+
+
+<div id="lockScreen" class="hidden">
+  <div class="lock-box">
+    <img id="lockLogo" src="" alt="ANB PLAN">
+    <h2 id="lockTitle">ANB PLAN</h2>
+    <p id="lockSubtitle">Digite o PIN para entrar</p>
+    <input id="lockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">
+    <div class="err" id="lockErr"></div>
+    <div class="lock-actions">
+      <button class="btn primary" type="button" id="lockBtn" onclick="submitLock()">Entrar</button>
+      <button class="btn ghost" type="button" id="lockAltBtn" style="display:none" onclick="lockAltAction()"></button>
+    </div>
+    <p class="hint" id="lockHint"></p>
+  </div>
+</div>
+
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand">
+    <img id="brandLogo" src="data:image/jpeg;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/9k=" alt="Logotipo ANB PLAN">
+    <small>Construções Inteligentes</small>
+  </div>
+  <nav class="nav" id="nav">
+    <button class="active" data-view="dashboard"><span class="ico">▦</span>Painel</button>
+    <button data-view="clientes"><span class="ico">♙</span>Clientes</button>
+    <button data-view="orcamentos"><span class="ico">▤</span>Orçamentos</button>
+    <button data-view="obras"><span class="ico">⌂</span>Obras / OS</button>
+    <button data-view="engenharia"><span class="ico">⌁</span>Gestão Técnica</button>
+    <button data-view="cadastro-materiais"><span class="ico">▣</span>Cadastro materiais</button>
+    <button data-view="materiais"><span class="ico">▦</span>Receita materiais</button>
+    <button data-view="financeiro"><span class="ico">＄</span>Financeiro</button>
+    <button data-view="agenda"><span class="ico">▣</span>Agenda</button>
+    <button data-view="atende"><span class="ico">◉</span>ANB Atende</button>
+    <button data-view="relatorios"><span class="ico">▥</span>Relatórios</button>
+    <button data-view="config"><span class="ico">⚙</span>Configurações</button>
+  </nav>
+  <div class="sidefoot">Soluções inteligentes em construções a seco<br><br><span class="tag">Versão 5.1 · Local</span></div>
+</aside>
+
+<section class="main">
+  <header class="top">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="mobile-head" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+      <div class="welcome"><strong>Olá! Equipe ANB PLAN.</strong><span>Gestão clara para construir melhor.</span></div>
+    </div>
+    <div class="topright">
+      <span id="syncChip" class="date" style="display:inline;cursor:pointer" title="Modo local">☁ Local</span>
+      <span class="date" id="today"></span>
+      <span>●</span>
+      <div class="avatar">ANB</div>
+    </div>
+  </header>
+  <div id="roBanner">Você está como visualizador: o que você alterar fica só neste aparelho e não sincroniza.</div>
+
+  <main class="content">
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="heading">
+        <div><h1>Painel de controle</h1><p>Visão geral da operação da ANB PLAN.</p></div>
+        <button class="btn primary" onclick="showView('config')">⚙ Configurar sistema</button>
+      </div>
+      <div class="stats">
+        <article class="stat"><div class="label">Orçamentos cadastrados</div><div class="value" id="sOrc">0</div><div class="hint">Acompanhe propostas</div></article>
+        <article class="stat"><div class="label">Obras em andamento</div><div class="value" id="sObras">0</div><div class="hint">Ordens de serviço</div></article>
+        <article class="stat"><div class="label">Compromissos futuros</div><div class="value" id="sAgenda">0</div><div class="hint">Visitas e reuniões</div></article>
+        <article class="stat"><div class="label">Clientes cadastrados</div><div class="value" id="sClientes">0</div><div class="hint">Relacionamento</div></article>
+      </div>
+      <div class="grid">
+        <article class="panel wide">
+          <h2>Indicadores de atividade</h2>
+          <div class="barrows">
+            <div class="barrow"><span>Orçamentos</span><div class="track"><div class="fill" id="barOrc"></div></div><b id="nOrc">0</b></div>
+            <div class="barrow"><span>Obras</span><div class="track"><div class="fill" id="barObra"></div></div><b id="nObra">0</b></div>
+            <div class="barrow"><span>Agenda</span><div class="track"><div class="fill" id="barAgenda"></div></div><b id="nAgenda">0</b></div>
+          </div>
+          <p class="footnote">Os indicadores serão preenchidos conforme os registros reais forem incluídos.</p>
+        </article>
+        <article class="panel">
+          <h2>Situação das obras</h2>
+          <div class="statuslist">
+            <div class="statusline"><span><i class="dot" style="background:#f5a623"></i>Aguardando</span><b id="stWait">0</b></div>
+            <div class="statusline"><span><i class="dot" style="background:#168fe0"></i>Em execução</span><b id="stRun">0</b></div>
+            <div class="statusline"><span><i class="dot" style="background:#12c99a"></i>Concluídas</span><b id="stDone">0</b></div>
+          </div>
+        </article>
+        <article class="panel">
+          <h2>Agenda próxima</h2>
+          <div class="empty"><b>Nenhum compromisso</b>Os próximos compromissos aparecerão aqui.</div>
+        </article>
+        <article class="panel wide">
+          <h2>Atividades recentes</h2>
+          <div class="activity" id="activity"><div><b>Sistema preparado</b>Aguardando os primeiros cadastros.</div></div>
+        </article>
+      </div>
+    </section>
+    <section class="view" id="view-config">
+      <div class="heading">
+        <div><h1>Configurações</h1><p>Preferências e parâmetros da empresa.</p></div>
+        <span class="tag">Perfil administrador</span>
+      </div>
+      <div class="settings-layout">
+        <div class="settings-menu" id="settingsMenu">
+          <button class="active" data-tab="empresa">▣ Dados da empresa</button>
+          <button data-tab="servicos">▤ Serviços</button>
+          <button data-tab="orc">＄ Orçamentos</button>
+          <button data-tab="obrasCfg">⌂ Fluxo de obras</button>
+          <button data-tab="usuarios">♙ Equipe</button>
+          <button data-tab="notificacoes">♧ Notificações</button>
+          <button data-tab="backup">⬇ Backup e segurança</button>
+          <button data-tab="aparencia">◐ Aparência</button>
+        </div>
+        <div class="settings-panel">
+          <div id="tab-empresa" class="stab active">
+            <h2>Dados da empresa</h2>
+            <p class="muted">Identificação que será usada nos documentos e no sistema.</p>
+            <div class="fieldgrid">
+              <div class="field full">
+                <label>Logotipo principal</label>
+                <div class="logo-preview"><img id="cfgLogo" src="" alt="Logo ANB PLAN"></div>
+                <div class="actions" style="margin-top:10px">
+                  <label class="btn ghost" style="cursor:pointer">📷 Trocar logo
+                    <input type="file" accept="image/*" hidden id="logoFile" onchange="changeLogo(this)">
+                  </label>
+                  <button type="button" class="btn ghost" onclick="resetLogo()">Restaurar logo original</button>
+                </div>
+                <p class="muted" style="margin-top:8px">Recomendado: PNG ou JPG com fundo transparente ou escuro, até 400px de largura.</p>
+              </div>
+              <div class="field"><label for="companyName">Nome da empresa</label><input id="companyName" placeholder="ANB PLAN"></div>
+              <div class="field"><label for="companyActivity">Atividade / slogan</label><input id="companyActivity" placeholder="Construções Inteligentes"></div>
+              <div class="field"><label for="companyCnpj">CNPJ</label><input id="companyCnpj" placeholder="00.000.000/0000-00"></div>
+              <div class="field"><label for="companyPhone">Telefone / WhatsApp</label><input id="companyPhone" placeholder="(15) 00000-0000"></div>
+              <div class="field"><label for="companyEmail">E-mail</label><input id="companyEmail" type="email" placeholder="contato@anbplan.com"></div>
+              <div class="field"><label for="companyCity">Cidade / UF</label><input id="companyCity" value="Sorocaba - SP"></div>
+              <div class="field full"><label for="companyAddress">Endereço</label><input id="companyAddress" placeholder="Rua, número, bairro"></div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="button" onclick="saveCompany()">Salvar dados da empresa</button>
+            </div>
+          </div>
+
+          <div id="tab-orc" class="stab">
+            <h2>Parâmetros de orçamentos</h2>
+            <p class="muted">Padrões usados ao criar novas propostas.</p>
+            <div class="fieldgrid">
+              <div class="field"><label for="orcPrefix">Prefixo do número</label><input id="orcPrefix" value="ANB-ORC"></div>
+              <div class="field"><label for="orcValidity">Validade padrão</label>
+                <select id="orcValidity"><option>10 dias</option><option selected>15 dias</option><option>20 dias</option><option>30 dias</option></select>
+              </div>
+              <div class="field"><label for="orcPayment">Condição padrão</label>
+                <select id="orcPayment"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option></select>
+              </div>
+              <div class="field"><label for="orcMethod">Forma padrão</label>
+                <select id="orcMethod"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option></select>
+              </div>
+            </div>
+            <div class="actions"><button class="btn primary" type="button" onclick="savePrefs()">Salvar parâmetros</button></div>
+          </div>
+
+          <div id="tab-backup" class="stab">
+            <h2>Backup e segurança</h2>
+            <p class="muted">Exporte ou restaure todos os dados salvos neste aparelho.</p>
+            <div class="fieldgrid">
+              <div class="field full">
+                <label for="backupMode">Modo de backup</label>
+                <select id="backupMode"><option value="manual">Manual (recomendado)</option><option value="auto">Automático (quando disponível)</option></select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="button" onclick="exportBackup()">⬇ Exportar backup JSON</button>
+              <label class="btn ghost" style="cursor:pointer">⬆ Importar backup<input type="file" accept=".json,application/json" hidden onchange="importBackup(event)"></label>
+            </div>
+            <div class="notice">Os dados ficam apenas neste navegador/aparelho. Faça backup regularmente.</div>
+
+            <h2 style="margin-top:28px">PIN / Senha de acesso</h2>
+            <p class="muted">Protege a abertura do sistema neste aparelho. O PIN não recupera dados — anote em local seguro.</p>
+            <div class="fieldgrid">
+              <div class="field">
+                <label for="pinNew">Novo PIN (4 a 8 dígitos)</label>
+                <input id="pinNew" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+              </div>
+              <div class="field">
+                <label for="pinConfirm">Confirmar PIN</label>
+                <input id="pinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+              </div>
+              <div class="field full">
+                <label for="pinCurrent">PIN atual (obrigatório para alterar ou remover)</label>
+                <input id="pinCurrent" type="password" inputmode="numeric" maxlength="8" placeholder="Só se já existir PIN">
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="button" onclick="setPinFromSettings()">Salvar / alterar PIN</button>
+              <button class="btn ghost" type="button" onclick="removePinFromSettings()">Remover PIN</button>
+              <button class="btn ghost" type="button" onclick="lockNow()">Bloquear agora</button>
+            </div>
+            <p class="muted" id="pinStatus" style="margin-top:10px"></p>
+          </div>
+
+          <div id="tab-aparencia" class="stab">
+            <h2>Aparência e cores</h2>
+            <p class="muted">Personalize as cores principais do sistema. As alterações são aplicadas na hora e salvas neste aparelho.</p>
+            <div class="fieldgrid">
+              <div class="field">
+                <label for="colorBlue">Cor principal (azul)</label>
+                <input type="color" id="colorBlue" value="#1ec8ff" style="height:42px;padding:4px;cursor:pointer">
+              </div>
+              <div class="field">
+                <label for="colorCyan">Cor de destaque (ciano)</label>
+                <input type="color" id="colorCyan" value="#1ec8ff" style="height:42px;padding:4px;cursor:pointer">
+              </div>
+              <div class="field">
+                <label for="colorBg">Fundo geral</label>
+                <input type="color" id="colorBg" value="#0a0c10" style="height:42px;padding:4px;cursor:pointer">
+              </div>
+              <div class="field">
+                <label for="colorPanel">Painéis</label>
+                <input type="color" id="colorPanel" value="#1a1e27" style="height:42px;padding:4px;cursor:pointer">
+              </div>
+              <div class="field">
+                <label for="colorGreen">Sucesso / positivo</label>
+                <input type="color" id="colorGreen" value="#1ee0a8" style="height:42px;padding:4px;cursor:pointer">
+              </div>
+              <div class="field">
+                <label for="colorAmber">Alerta</label>
+                <input type="color" id="colorAmber" value="#f0a030" style="height:42px;padding:4px;cursor:pointer">
+              </div>
+            </div>
+            <div class="actions" style="margin-top:16px">
+              <button class="btn primary" type="button" onclick="saveColors()">Salvar cores</button>
+              <button class="btn ghost" type="button" onclick="resetColors()">Restaurar cores originais</button>
+            </div>
+            <div class="notice" style="margin-top:14px">As cores afetam botões, barras, destaques e fundo. O tema continua escuro para legibilidade.</div>
+          </div>
+
+          <div id="tab-servicos" class="stab">
+            <h2>Catálogo de serviços</h2>
+            <p class="muted">Tipos de serviço usados em orçamentos e ordens de serviço.</p>
+            <div class="fieldgrid">
+              <div class="field full">
+                <label>Serviços (um por linha)</label>
+                <textarea id="svcList" rows="8" placeholder="Drywall&#10;Steel Frame&#10;Forros&#10;Divisórias&#10;Isolamento acústico / térmico"></textarea>
+              </div>
+            </div>
+            <div class="actions"><button class="btn primary" type="button" onclick="saveServices()">Salvar catálogo</button></div>
+            <div class="notice">Ao salvar, os selects de serviço nos formulários são atualizados.</div>
+          </div>
+
+          <div id="tab-obrasCfg" class="stab">
+            <h2>Fluxo de obras</h2>
+            <p class="muted">Status padrão e etapas do acompanhamento.</p>
+            <div class="fieldgrid">
+              <div class="field full">
+                <label>Status disponíveis (um por linha)</label>
+                <textarea id="osStatusList" rows="7">Aguardando programação
+Programada
+Em execução
+Em vistoria
+Concluída
+Suspensa</textarea>
+              </div>
+              <div class="field">
+                <label>Status inicial ao criar OS</label>
+                <select id="osDefaultStatus">
+                  <option>Aguardando programação</option>
+                  <option>Programada</option>
+                  <option>Em execução</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions"><button class="btn primary" type="button" onclick="saveObrasCfg()">Salvar fluxo</button></div>
+          </div>
+
+          <div id="tab-usuarios" class="stab">
+            <h2>Equipe / responsáveis</h2>
+            <p class="muted">Lista de profissionais para preencher campos de responsável e equipe.</p>
+            <div class="fieldgrid">
+              <div class="field full">
+                <label>Membros da equipe (um por linha: Nome — função)</label>
+                <textarea id="teamList" rows="8" placeholder="João Silva — Instalador&#10;Maria Souza — Técnica&#10;Carlos Lima — Responsável técnico"></textarea>
+              </div>
+            </div>
+            <div class="actions"><button class="btn primary" type="button" onclick="saveTeam()">Salvar equipe</button></div>
+            <div class="notice">Esta lista é apenas referência local. Não há login multi-usuário nesta versão.</div>
+          </div>
+
+          <div id="tab-notificacoes" class="stab">
+            <h2>Notificações e alertas</h2>
+            <p class="muted">Preferências locais de avisos no sistema.</p>
+            <div class="fieldgrid">
+              <div class="field full">
+                <label><input type="checkbox" id="notifOS" checked style="accent-color:#12c9e8;margin-right:8px"> Alertar sobre OS em atraso (entrega prevista vencida)</label>
+              </div>
+              <div class="field full">
+                <label><input type="checkbox" id="notifAgenda" checked style="accent-color:#12c9e8;margin-right:8px"> Destacar compromissos dos próximos 3 dias no painel</label>
+              </div>
+              <div class="field full">
+                <label><input type="checkbox" id="notifOrc" style="accent-color:#12c9e8;margin-right:8px"> Lembrar orçamentos pendentes há mais de 7 dias</label>
+              </div>
+            </div>
+            <div class="actions"><button class="btn primary" type="button" onclick="saveNotif()">Salvar preferências</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="view" id="view-clientes">
+      <div class="heading">
+        <div><h1>Clientes</h1><p>Cadastro e histórico de relacionamento.</p></div>
+        <button class="btn primary" onclick="document.getElementById('clientName').focus()">＋ Novo cliente</button>
+      </div>
+      <div class="client-layout">
+        <article class="panel client-form-panel">
+          <h2 id="clientFormTitle">Cadastrar cliente</h2>
+          <p class="muted">Informações básicas para vincular clientes a orçamentos e Ordens de Serviço.</p>
+          <form id="clientForm" onsubmit="saveClient(event)">
+            <input type="hidden" id="clientId">
+            <div class="fieldgrid">
+              <div class="field full"><label for="clientName">Nome / Razão social *</label><input id="clientName" required maxlength="120" placeholder="Nome do cliente ou empresa"></div>
+              <div class="field"><label for="clientKind">Tipo</label><select id="clientKind"><option value="Pessoa física">Pessoa física</option><option value="Pessoa jurídica">Pessoa jurídica</option></select></div>
+              <div class="field"><label for="clientDocument">CPF / CNPJ</label><input id="clientDocument" maxlength="20" placeholder="Opcional"></div>
+              <div class="field"><label for="clientPhone">Telefone / WhatsApp *</label><input id="clientPhone" required maxlength="30" placeholder="(15) 00000-0000"></div>
+              <div class="field"><label for="clientEmail">E-mail</label><input id="clientEmail" type="email" maxlength="120" placeholder="cliente@email.com"></div>
+              <div class="field"><label for="clientCity">Cidade / UF</label><input id="clientCity" value="Sorocaba - SP" maxlength="80"></div>
+              <div class="field"><label for="clientNeighborhood">Bairro</label><input id="clientNeighborhood" maxlength="80"></div>
+              <div class="field full"><label for="clientAddress">Endereço</label><input id="clientAddress" maxlength="180" placeholder="Rua, número e complemento"></div>
+              <div class="field full"><label for="clientNotes">Observações</label><textarea id="clientNotes" rows="3" maxlength="1000" placeholder="Informações importantes sobre o atendimento"></textarea></div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="submit" id="clientSaveBtn">Salvar cliente</button>
+              <button class="btn ghost" type="button" onclick="resetClientForm()">Limpar</button>
+            </div>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="client-list-head">
+            <div><h2>Clientes cadastrados</h2><p class="muted" id="clientCount">0 registros</p></div>
+            <input id="clientSearch" class="client-search" placeholder="Buscar nome, telefone ou cidade" oninput="renderClients()" aria-label="Buscar clientes">
+          </div>
+          <div id="clientList" class="client-list"><div class="empty">Nenhum cliente cadastrado ainda.</div></div>
+        </article>
+      </div>
+      <div class="notice" style="margin-top:14px">Os cadastros ficam salvos neste navegador/aparelho. Use a aba Configurações → Backup para exportar seus dados.</div>
+    </section>
+
+    <!-- ORÇAMENTOS -->
+    <section class="view" id="view-orcamentos">
+      <div class="heading">
+        <div><h1>Orçamentos</h1><p>Propostas com itens, valores e PDF.</p></div>
+        <button class="btn primary" onclick="resetQ()">＋ Novo orçamento</button>
+      </div>
+      <div class="client-layout">
+        <article class="panel client-form-panel">
+          <h2 id="qTitle">Novo orçamento</h2>
+          <p class="muted">Cadastre o cliente antes, na aba Clientes.</p>
+          <form id="qForm" onsubmit="saveQ(event)">
+            <input type="hidden" id="qId">
+            <div class="fieldgrid">
+              <div class="field full"><label>Cliente *</label><select id="qClient" required></select></div>
+              <div class="field"><label>Serviço</label><select id="qSvc"><option>Drywall</option><option>Steel Frame</option><option>Forros</option><option>Divisórias</option><option>Isolamento acústico / térmico</option><option>Outro</option></select></div>
+              <div class="field"><label>Validade</label><select id="qVal"><option>10 dias</option><option selected>15 dias</option><option>20 dias</option><option>30 dias</option></select></div>
+              <div class="field"><label>Condição de pagamento</label><select id="qCond"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option></select></div>
+              <div class="field"><label>Forma de pagamento</label><select id="qMeth"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option></select></div>
+              <div class="field full"><label>Itens (descrição · un · qtd · valor unit.)</label><div id="qItems"></div><button type="button" class="btn ghost" onclick="addQI()">＋ Item</button></div>
+              <div class="field full"><label>Prazo / observações</label><textarea id="qNotes" rows="3" placeholder="Prazo de execução, itens não inclusos..."></textarea></div>
+            </div>
+            <div class="stat" style="margin-top:12px"><div class="label">Total</div><div class="value" id="qTotal">R$ 0,00</div></div>
+            <div class="actions">
+              <button class="btn primary" type="submit">Salvar orçamento</button>
+              <button class="btn ghost" type="button" onclick="resetQ()">Limpar</button>
+            </div>
+          </form>
+        </article>
+        <article class="panel">
+          <h2>Orçamentos salvos</h2>
+          <p class="muted" id="qCount">0 registros</p>
+          <div id="qList" class="client-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <div id="pdfBox">
+      <div class="pdfbar">
+        <button class="btn primary" onclick="pdfDown()">⬇ Baixar PDF</button>
+        <button class="btn" onclick="window.print()">🖨 Imprimir</button>
+        <button class="btn ghost" onclick="document.getElementById('pdfBox').classList.remove('on')">✕ Fechar</button>
+      </div>
+      <div class="pdfpaper" id="pdfPaper"></div>
+    </div>
+
+    <div id="phBox">
+      <div class="pdfbar"><b id="phTitle" style="color:#fff"></b></div>
+      <div class="pdfbar">
+        <select id="phKind" class="qsel"><option>Antes</option><option>Durante</option><option>Depois</option></select>
+        <label class="btn primary" style="cursor:pointer">📷 Adicionar foto<input type="file" accept="image/*" multiple hidden onchange="addPh(this)"></label>
+        <button class="btn ghost" onclick="document.getElementById('phBox').classList.remove('on')">✕ Fechar</button>
+      </div>
+      <div id="phSt" style="text-align:center;font-size:12px;color:#9ab;margin-bottom:8px"></div>
+      <div id="phBody" style="max-width:900px;margin:auto;color:#e8f4ff"></div>
+    </div>
+    <div id="toastBox"></div>
+
+    <!-- OBRAS / OS -->
+    <section class="view" id="view-obras">
+      <div class="heading">
+        <div><h1>Obras / Ordens de Serviço</h1><p>Planejamento, equipe, materiais e andamento.</p></div>
+        <button class="btn primary" onclick="resetOSForm();document.getElementById('osFormPanel').scrollIntoView({behavior:'smooth'})">＋ Nova OS</button>
+      </div>
+      <div class="stats">
+        <article class="stat"><div class="label">Total de OS</div><div class="value" id="osTotal">0</div></article>
+        <article class="stat"><div class="label">Aguardando</div><div class="value" id="osWaiting">0</div></article>
+        <article class="stat"><div class="label">Em execução</div><div class="value" id="osRunning">0</div></article>
+        <article class="stat"><div class="label">Concluídas</div><div class="value" id="osDone">0</div></article>
+      </div>
+      <div class="panel" id="osFormPanel" style="margin-bottom:16px">
+        <h2 id="osFormTitle">Criar Ordem de Serviço</h2>
+        <p class="muted">Vincule a OS a um cliente e registre os principais dados da execução.</p>
+        <form id="osForm" onsubmit="saveOS(event)">
+          <input type="hidden" id="osId">
+          <div class="fieldgrid">
+            <div class="field"><label>Cliente *</label><select id="osClient" required><option value="">Selecione um cliente</option></select></div>
+            <div class="field"><label>Nome da obra / serviço *</label><input id="osTitle" required placeholder="Ex.: Forro de drywall - sala comercial"></div>
+            <div class="field"><label>Tipo de serviço</label><select id="osService"><option>Drywall</option><option>Steel Frame</option><option>Forros</option><option>Divisórias</option><option>Isolamento acústico / térmico</option><option>Outro</option></select></div>
+            <div class="field"><label>Status</label><select id="osStatus"><option>Aguardando programação</option><option>Programada</option><option>Em execução</option><option>Em vistoria</option><option>Concluída</option><option>Suspensa</option></select></div>
+            <div class="field"><label>Responsável</label><input id="osResponsible" placeholder="Responsável técnico"></div>
+            <div class="field"><label>Equipe</label><input id="osTeam" placeholder="Equipe / profissionais"></div>
+            <div class="field"><label>Data de início prevista</label><input id="osStart" type="date"></div>
+            <div class="field"><label>Entrega prevista</label><input id="osEnd" type="date"></div>
+            <div class="field full"><label>Endereço da obra</label><input id="osAddress" placeholder="Rua, número, bairro, cidade"></div>
+            <div class="field full"><label>Descrição / escopo</label><textarea id="osDescription" rows="3" placeholder="Descreva o serviço contratado e pontos importantes"></textarea></div>
+            <div class="field full"><label>Observações técnicas</label><textarea id="osNotes" rows="3" placeholder="Medições, recomendações, pendências ou observações"></textarea></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="osSaveBtn" type="submit">Salvar OS</button>
+            <button class="btn" type="button" onclick="resetOSForm()">Limpar</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="client-list-head">
+          <div><h2>Ordens de Serviço</h2><p class="muted" id="osCount">0 registros</p></div>
+          <input class="client-search" id="osSearch" placeholder="Buscar cliente, obra, serviço ou status" oninput="renderOS()">
+        </div>
+        <div id="osList" class="client-list"></div>
+      </div>
+      <div class="notice" style="margin-top:14px">OS e fotos ficam salvas neste aparelho. Use Backup nas Configurações para não perder dados.</div>
+    </section>
+
+    <!-- GESTÃO TÉCNICA -->
+    <section class="view" id="view-engenharia">
+      <div class="heading">
+        <div><h1>Gestão Técnica</h1><p>Controle técnico vinculado a cada Ordem de Serviço.</p></div>
+      </div>
+      <div class="stats">
+        <article class="stat"><div class="label">OS cadastradas</div><div class="value" id="techOSCount">0</div><div class="hint">Base de acompanhamento</div></article>
+        <article class="stat"><div class="label">Registros técnicos</div><div class="value" id="techRecordCount">0</div><div class="hint">Medições e notas</div></article>
+        <article class="stat"><div class="label">Pendências anotadas</div><div class="value" id="techPendingCount">0</div><div class="hint">Atenção na execução</div></article>
+        <article class="stat"><div class="label">Checklists</div><div class="value" id="techChecklistCount">0%</div><div class="hint">Conclusão registrada</div></article>
+      </div>
+      <div class="client-layout">
+        <article class="panel client-form-panel">
+          <h2>Registro técnico da obra</h2>
+          <p class="muted">Selecione a OS para registrar medições, materiais, checklist e pendências.</p>
+          <form id="techForm" onsubmit="saveTech(event)">
+            <div class="fieldgrid">
+              <div class="field full"><label>Ordem de Serviço *</label><select id="techOS" required><option value="">Selecione uma OS</option></select></div>
+              <div class="field"><label>Etapa / ambiente</label><input id="techStage" placeholder="Ex.: estrutura do forro / sala"></div>
+              <div class="field"><label>Data do registro</label><input id="techDate" type="date"></div>
+              <div class="field full"><label>Medições e quantitativos</label><textarea id="techMeasures" rows="3" placeholder="Área (m²), comprimento, altura, quantidade e unidades..."></textarea></div>
+              <div class="field full"><label>Materiais previstos / utilizados</label><textarea id="techMaterials" rows="3" placeholder="Material, quantidade, unidade e observações..."></textarea></div>
+              <div class="field full"><label>Notas técnicas</label><textarea id="techNotes" rows="3" placeholder="Detalhes de execução, observações ou orientação técnica"></textarea></div>
+              <div class="field full"><label>Pendências / pontos de atenção</label><textarea id="techPending" rows="3" placeholder="O que precisa ser resolvido, conferido ou providenciado"></textarea></div>
+            </div>
+            <h3 style="margin:18px 0 10px">Checklist de acompanhamento</h3>
+            <div id="techChecklist" class="client-item tech-checklist">
+              <label><input type="checkbox" name="techCheck" value="Conferência do projeto e medidas"> Conferência do projeto e medidas</label>
+              <label><input type="checkbox" name="techCheck" value="Materiais conferidos"> Materiais conferidos</label>
+              <label><input type="checkbox" name="techCheck" value="Área preparada e liberada"> Área preparada e liberada</label>
+              <label><input type="checkbox" name="techCheck" value="Execução conferida"> Execução conferida</label>
+              <label><input type="checkbox" name="techCheck" value="Acabamento e limpeza conferidos"> Acabamento e limpeza conferidos</label>
+              <label><input type="checkbox" name="techCheck" value="Entrega / vistoria registrada"> Entrega / vistoria registrada</label>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="submit">Salvar registro técnico</button>
+              <button class="btn ghost" type="button" onclick="resetTechForm()">Limpar</button>
+            </div>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="client-list-head">
+            <div><h2>Histórico técnico</h2><p class="muted" id="techRecordsCount">0 registros</p></div>
+            <input id="techSearch" class="client-search" placeholder="Buscar OS, etapa ou anotação" oninput="renderTechRecords()">
+          </div>
+          <div id="techRecords" class="client-list"></div>
+        </article>
+      </div>
+      <div class="notice">Registros técnicos são salvos localmente neste aparelho e vinculados à OS.</div>
+    </section>
+
+    <!-- MATERIAIS -->
+    
+<section class="view" id="view-cadastro-materiais">
+  <div class="heading">
+    <div><h1>Cadastro de materiais</h1><p>Catálogo padrão. Use na receita vinculada à obra e ao cliente.</p></div>
+    <button class="btn primary" type="button" onclick="resetCatMat()">＋ Novo material</button>
+  </div>
+  <div class="stats">
+    <article class="stat"><div class="label">Materiais no catálogo</div><div class="value" id="catCountStat">0</div></article>
+    <article class="stat"><div class="label">Com custo informado</div><div class="value" id="catWithCost">0</div></article>
+  </div>
+  <div class="client-layout">
+    <article class="panel client-form-panel">
+      <h2 id="catFormTitle">Cadastrar material</h2>
+      <p class="muted">Cadastre uma vez e selecione depois na receita da obra.</p>
+      <form id="catForm" onsubmit="saveCatMat(event)">
+        <input type="hidden" id="catId">
+        <div class="fieldgrid">
+          <div class="field full"><label>Nome do material *</label><input id="catName" required maxlength="120" placeholder="Ex.: Placa drywall ST 12,5 mm"></div>
+          <div class="field"><label>Unidade padrão</label>
+            <select id="catUn"><option>un</option><option>m²</option><option>m</option><option>kg</option><option>cx</option><option>pç</option><option>vb</option></select>
+          </div>
+          <div class="field"><label>Custo unitário padrão (R$)</label><input id="catCost" type="number" step="any" placeholder="0,00"></div>
+          <div class="field"><label>Categoria</label>
+            <select id="catCategory">
+              <option>Drywall</option>
+              <option>Steel Frame</option>
+              <option>Forros</option>
+              <option>Divisórias</option>
+              <option>Isolamento</option>
+              <option>Acabamento</option>
+              <option>Fixação</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="field"><label>Fornecedor (opcional)</label><input id="catSupplier" maxlength="80" placeholder="Nome do fornecedor"></div>
+          <div class="field full"><label>Observações</label><textarea id="catNotes" rows="2" placeholder="Marca, código, observação de compra..."></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="submit" id="catSaveBtn">Salvar material</button>
+          <button class="btn ghost" type="button" onclick="resetCatMat()">Limpar</button>
+        </div>
+      </form>
+    </article>
+    <article class="panel">
+      <div class="client-list-head">
+        <div><h2>Catálogo</h2><p class="muted" id="catListCount">0 registros</p></div>
+        <input class="client-search" id="catSearch" placeholder="Buscar nome, categoria ou fornecedor" oninput="renderCatMat()">
+      </div>
+      <div id="catList" class="client-list"></div>
+    </article>
+  </div>
+  <div class="notice">Os materiais daqui aparecem para seleção ao montar a <b>Receita materiais</b> de uma OS (obra/cliente).</div>
+</section>
+
+<section class="view" id="view-materiais">
+      <div class="heading">
+        <div><h1>Receita de materiais</h1><p>Lista de materiais vinculada à obra (OS) e ao cliente.</p></div>
+        <button class="btn primary" type="button" onclick="resetRecipe()">＋ Nova receita</button>
+      </div>
+      <div class="stats">
+        <article class="stat"><div class="label">Receitas salvas</div><div class="value" id="mItens">0</div></article>
+        <article class="stat"><div class="label">Custo total (todas)</div><div class="value" id="mTotal">0</div></article>
+        <article class="stat"><div class="label">Itens na receita atual</div><div class="value" id="mLines">0</div></article>
+        <article class="stat"><div class="label">Custo da receita atual</div><div class="value" id="mCurTotal">R$ 0,00</div></article>
+      </div>
+      <div class="client-layout">
+        <article class="panel client-form-panel">
+          <h2 id="recipeTitle">Nova receita de materiais</h2>
+          <p class="muted">Escolha a OS do cliente e monte a lista de materiais necessários para a obra.</p>
+          <form id="mForm" onsubmit="saveRecipe(event)">
+            <input type="hidden" id="mId">
+            <div class="fieldgrid">
+              <div class="field full">
+                <label>Obra / OS * (vincula ao cliente)</label>
+                <select id="mOS" required onchange="onRecipeOS()"></select>
+              </div>
+              <div class="field full">
+                <label>Cliente (automático)</label>
+                <input id="mClientName" readonly placeholder="Selecione uma OS acima">
+              </div>
+              <div class="field">
+                <label>Nome da receita</label>
+                <input id="mRecipeName" placeholder="Ex.: Materiais forro sala">
+              </div>
+              <div class="field">
+                <label>Status</label>
+                <select id="mStatus">
+                  <option>Rascunho</option>
+                  <option>Pronta para compra</option>
+                  <option>Parcialmente comprada</option>
+                  <option>Comprada</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>Itens (do catálogo ou digitado · un · qtd · custo unit.)</label>
+                <div id="mItems"></div>
+                <button type="button" class="btn ghost" onclick="addMI()" style="margin-top:8px">＋ Item</button>
+              </div>
+              <div class="field full">
+                <label>Observações</label>
+                <textarea id="mNotes" rows="2" placeholder="Fornecedor preferido, prazo de entrega, etc."></textarea>
+              </div>
+            </div>
+            <div class="stat" style="margin-top:12px">
+              <div class="label">Total estimado desta receita</div>
+              <div class="value" id="mFormTotal">R$ 0,00</div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" type="submit">Salvar receita</button>
+              <button class="btn ghost" type="button" onclick="resetRecipe()">Limpar</button>
+            </div>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="client-list-head">
+            <div><h2>Receitas cadastradas</h2><p class="muted" id="mCount">0 registros</p></div>
+            <input class="client-search" id="mSearch" placeholder="Buscar obra, cliente ou material" oninput="rM()">
+          </div>
+          <div id="mList" class="client-list"></div>
+        </article>
+      </div>
+      <div class="notice">A receita fica ligada à OS e ao cliente. Use o status para acompanhar se os materiais já foram comprados.</div>
+    </section>
+<section class="view" id="view-financeiro">
+      <div class="heading"><div><h1>Financeiro</h1><p>Receitas, despesas e saldo.</p></div></div>
+      <div class="stats">
+        <article class="stat"><div class="label">Recebido</div><div class="value" id="fRec">0</div></article>
+        <article class="stat"><div class="label">Despesas pagas</div><div class="value" id="fDes">0</div></article>
+        <article class="stat"><div class="label">Saldo</div><div class="value" id="fSal">0</div></article>
+        <article class="stat"><div class="label">A receber</div><div class="value" id="fAre">0</div></article>
+      </div>
+      <div class="client-layout">
+        <article class="panel client-form-panel">
+          <h2>Novo lançamento</h2>
+          <form id="fForm" onsubmit="saveF(event)">
+            <div class="fieldgrid">
+              <div class="field"><label>Tipo</label><select id="fType"><option>Receita</option><option>Despesa</option></select></div>
+              <div class="field"><label>Situação</label><select id="fStat"><option>Pendente</option><option>Pago</option></select></div>
+              <div class="field full"><label>Orçamento (opcional)</label><select id="fQuote" onchange="fromQ()"></select></div>
+              <div class="field full"><label>Descrição *</label><input id="fDesc" required></div>
+              <div class="field"><label>Valor (R$) *</label><input id="fVal" type="number" step="any" required></div>
+              <div class="field"><label>Data *</label><input id="fDate" type="date" required></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit">Lançar</button></div>
+          </form>
+        </article>
+        <article class="panel"><h2>Lançamentos</h2><div id="fList" class="client-list"></div></article>
+      </div>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="view" id="view-agenda">
+      <div class="heading"><div><h1>Agenda</h1><p>Visitas técnicas, reuniões e cronograma.</p></div></div>
+      <div class="client-layout">
+        <article class="panel client-form-panel">
+          <h2>Novo compromisso</h2>
+          <form id="agForm" onsubmit="saveAg(event)">
+            <div class="fieldgrid">
+              <div class="field full"><label>Descrição *</label><input id="agTitle" required placeholder="Ex.: Visita técnica"></div>
+              <div class="field"><label>Data *</label><input id="agDate" type="date" required></div>
+              <div class="field"><label>Horário</label><input id="agTime" type="time"></div>
+              <div class="field"><label>Cliente</label><select id="agClient"></select></div>
+              <div class="field"><label>Local</label><input id="agPlace" placeholder="Endereço ou bairro"></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit">Agendar</button></div>
+          </form>
+        </article>
+        <article class="panel">
+          <h2>Compromissos</h2>
+          <p class="muted" id="agCount">0 registros</p>
+          <div id="agList" class="client-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ANB ATENDE -->
+    <section class="view" id="view-atende">
+      <div class="heading">
+        <div><h1>ANB Atende</h1><p>Triagem de solicitações. Não informa preços: encaminha ao responsável técnico.</p></div>
+      </div>
+      <div class="client-layout">
+        <article class="panel client-form-panel">
+          <h2>Nova solicitação</h2>
+          <form id="aForm" onsubmit="saveA(event)">
+            <div class="fieldgrid">
+              <div class="field full"><label>Nome *</label><input id="aName" required></div>
+              <div class="field"><label>Telefone / WhatsApp *</label><input id="aPhone" required></div>
+              <div class="field"><label>Cidade *</label><input id="aCity" required value="Sorocaba"></div>
+              <div class="field full"><label>O que o cliente precisa? *</label><textarea id="aMsg" rows="3" required placeholder="Ex.: preciso de forro de gesso na sala"></textarea></div>
+              <div class="field full"><label>Cidades atendidas (separadas por vírgula)</label><input id="aReg" onchange="lsSet('anb_v4_region',this.value)"></div>
+            </div>
+            <div class="actions"><button class="btn primary" type="submit">Analisar e registrar</button></div>
+          </form>
+        </article>
+        <article class="panel"><h2>Solicitações</h2><div id="aList" class="client-list"></div></article>
+      </div>
+    </section>
+
+    <!-- RELATÓRIOS -->
+    <section class="view" id="view-relatorios">
+      <div class="heading"><div><h1>Relatórios</h1><p>Indicadores gerados dos registros reais.</p></div></div>
+      <div class="actions" style="margin:0 0 14px"><button class="btn ghost" onclick="window.print()">🖨 Imprimir</button></div>
+      <div class="stats">
+        <article class="stat"><div class="label">Orçamentos</div><div class="value" id="rOrc">0</div></article>
+        <article class="stat"><div class="label">Aprovados</div><div class="value" id="rApr">0</div></article>
+        <article class="stat"><div class="label">Taxa de aprovação</div><div class="value" id="rTax">0</div></article>
+        <article class="stat"><div class="label">Valor aprovado</div><div class="value" id="rVal">0</div></article>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <article class="panel"><h2>Aprovado por serviço</h2><div class="barrows" id="rSvc"></div></article>
+        <article class="panel"><h2>Recebido e despesas por mês</h2><div class="barrows" id="rMes"></div></article>
+      </div>
+    </section>
+  </main>
+</section>
+</div>
+
+<script>
+/* ===== Storage helpers (local only) ===== */
+const __mem={};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return __mem[k]||null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){__mem[k]=v}}
+function toast(m){const t=document.getElementById('toastBox');t.textContent=m;t.style.display='block';clearTimeout(window.__t);window.__t=setTimeout(()=>t.style.display='none',2600)}
+function ask(m){return window.confirm(m)}
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+const R$=n=>'R$ '+(Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const rd=k=>{try{return JSON.parse(lsGet(k)||'[]')||[]}catch(e){return []}};
+const safeText=v=>String(v||'').trim();
+
+/* ===== Navigation ===== */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el=document.getElementById('view-'+name);
+  if(el)el.classList.add('active');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  document.getElementById('side').classList.remove('open');
+  if(typeof fillClients==='function')fillClients();
+  if(typeof allR==='function')allR();
+  if(typeof updDash==='function')updDash();
+}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+
+/* ===== Settings tabs ===== */
+document.querySelectorAll('#settingsMenu button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#settingsMenu button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.stab').forEach(x=>x.classList.remove('active'));
+    const tab=document.getElementById('tab-'+b.dataset.tab);
+    if(tab)tab.classList.add('active');
+  });
+});
+
+/* ===== Prefs / Company ===== */
+const KEY='anb_v2_settings';
+function getPrefs(){try{return JSON.parse(lsGet(KEY)||'{}')}catch(e){return {}}}
+function persistPrefs(p){lsSet(KEY,JSON.stringify(p))}
+function saveCompany(){
+  let p=getPrefs();
+  ['companyName','companyActivity','companyCnpj','companyPhone','companyEmail','companyCity','companyAddress'].forEach(id=>{
+    const el=document.getElementById(id);if(el)p[id]=el.value;
+  });
+  persistPrefs(p);
+  toast('Dados da empresa salvos neste aparelho.');
+}
+function changeLogo(input){
+  const f = input.files && input.files[0];
+  if(!f) return;
+  if(f.size > 900000){ toast('Imagem muito grande. Use até ~800 KB.'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const data = reader.result;
+    const img = new Image();
+    img.onload = () => {
+      let w = Math.min(img.width, 400);
+      const scale = w / img.width;
+      const h = Math.round(img.height * scale);
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      const out = cv.toDataURL('image/png', 0.9);
+      applyLogo(out);
+      const p = getPrefs();
+      p.logo = out;
+      persistPrefs(p);
+      toast('Logo atualizado.');
+    };
+    img.onerror = () => { toast('Não foi possível ler a imagem.'); };
+    img.src = data;
+  };
+  reader.readAsDataURL(f);
+  input.value = '';
+}
+function applyLogo(src){
+  if(!src) return;
+  const brand = document.getElementById('brandLogo');
+  const cfg = document.getElementById('cfgLogo');
+  if(brand) brand.src = src;
+  if(cfg) cfg.src = src;
+}
+function resetLogo(){
+  const p = getPrefs();
+  delete p.logo;
+  persistPrefs(p);
+  const def = window.__defaultLogo;
+  if(def){
+    applyLogo(def);
+    toast('Logo original restaurado.');
+  } else {
+    toast('Logo original não encontrado. Recarregue a página.');
+  }
+}
+function applyColors(p){
+  p = p || getPrefs();
+  const root = document.documentElement;
+  const map = {
+    colorBlue: '--blue',
+    colorCyan: '--cyan',
+    colorBg: '--bg',
+    colorPanel: '--panel',
+    colorGreen: '--green',
+    colorAmber: '--amber'
+  };
+  Object.entries(map).forEach(([id, cssVar]) => {
+    if(p[id]) root.style.setProperty(cssVar, p[id]);
+  });
+  if(p.colorPanel) root.style.setProperty('--panel2', p.colorPanel);
+  if(p.colorBg && p.colorBlue) root.style.setProperty('--line', p.colorBlue + '55');
+}
+function saveColors(){
+  const p = getPrefs();
+  ['colorBlue','colorCyan','colorBg','colorPanel','colorGreen','colorAmber'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) p[id] = el.value;
+  });
+  persistPrefs(p);
+  applyColors(p);
+  toast('Cores salvas e aplicadas.');
+}
+function resetColors(){
+  const defaults = {
+    colorBlue: '#168fe0',
+    colorCyan: '#12c9e8',
+    colorBg: '#071426',
+    colorPanel: '#0b1d33',
+    colorGreen: '#12c99a',
+    colorAmber: '#f5a623'
+  };
+  const p = getPrefs();
+  Object.keys(defaults).forEach(k => {
+    p[k] = defaults[k];
+    const el = document.getElementById(k);
+    if(el) el.value = defaults[k];
+  });
+  persistPrefs(p);
+  const root = document.documentElement;
+  ['--blue','--cyan','--bg','--panel','--panel2','--line','--green','--amber'].forEach(v => root.style.removeProperty(v));
+  applyColors(p);
+  toast('Cores originais restauradas.');
+}
+function savePrefs(){
+  let p=getPrefs();
+  ['orcPrefix','orcValidity','orcPayment','orcMethod','backupMode'].forEach(id=>{
+    const el=document.getElementById(id);if(el)p[id]=el.value;
+  });
+  persistPrefs(p);
+  toast('Parâmetros salvos neste aparelho.');
+}
+function loadPrefs(){
+  let p=getPrefs();
+  Object.keys(p).forEach(id=>{
+    let e=document.getElementById(id);
+    if(e){
+      if(e.type==='checkbox') e.checked=!!p[id];
+      else if(e.type==='color' || e.tagName==='INPUT' || e.tagName==='SELECT' || e.tagName==='TEXTAREA') e.value=p[id];
+    }
+  });
+  if(p.svcList && document.getElementById('svcList')) document.getElementById('svcList').value=p.svcList;
+  if(p.osStatusList && document.getElementById('osStatusList')) document.getElementById('osStatusList').value=p.osStatusList;
+  if(p.teamList && document.getElementById('teamList')) document.getElementById('teamList').value=p.teamList;
+  if(p.osDefaultStatus && document.getElementById('osDefaultStatus')) document.getElementById('osDefaultStatus').value=p.osDefaultStatus;
+  // logo
+  if(p.logo) applyLogo(p.logo);
+  else if(window.__defaultLogo) applyLogo(window.__defaultLogo);
+  // colors
+  ['colorBlue','colorCyan','colorBg','colorPanel','colorGreen','colorAmber'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el && p[id]) el.value=p[id];
+  });
+  applyColors(p);
+  applyServiceOptions();
+  applyOSStatusOptions();
+}
+function saveServices(){
+  const p=getPrefs();
+  const el=document.getElementById('svcList');
+  p.svcList = el ? el.value.trim() : '';
+  persistPrefs(p);
+  applyServiceOptions();
+  toast('Catálogo de serviços salvo.');
+}
+function applyServiceOptions(){
+  const p=getPrefs();
+  const list=(p.svcList||'Drywall\nSteel Frame\nForros\nDivisórias\nIsolamento acústico / térmico\nOutro')
+    .split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  if(!list.length) return;
+  ['qSvc','osService'].forEach(id=>{
+    const sel=document.getElementById(id); if(!sel) return;
+    const cur=sel.value;
+    sel.innerHTML=list.map(s=>`<option>${E(s)}</option>`).join('');
+    if(list.includes(cur)) sel.value=cur;
+  });
+}
+function saveObrasCfg(){
+  const p=getPrefs();
+  p.osStatusList = (document.getElementById('osStatusList')||{}).value||'';
+  p.osDefaultStatus = (document.getElementById('osDefaultStatus')||{}).value||'Aguardando programação';
+  persistPrefs(p);
+  applyOSStatusOptions();
+  toast('Fluxo de obras salvo.');
+}
+function applyOSStatusOptions(){
+  const p=getPrefs();
+  const list=(p.osStatusList||'Aguardando programação\nProgramada\nEm execução\nEm vistoria\nConcluída\nSuspensa')
+    .split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const sel=document.getElementById('osStatus'); if(!sel) return;
+  const cur=sel.value;
+  sel.innerHTML=list.map(s=>`<option>${E(s)}</option>`).join('');
+  if(list.includes(cur)) sel.value=cur;
+  else if(p.osDefaultStatus) sel.value=p.osDefaultStatus;
+}
+function saveTeam(){
+  const p=getPrefs();
+  p.teamList = (document.getElementById('teamList')||{}).value||'';
+  persistPrefs(p);
+  toast('Lista da equipe salva.');
+}
+function saveNotif(){
+  const p=getPrefs();
+  p.notifOS = !!(document.getElementById('notifOS')||{}).checked;
+  p.notifAgenda = !!(document.getElementById('notifAgenda')||{}).checked;
+  p.notifOrc = !!(document.getElementById('notifOrc')||{}).checked;
+  persistPrefs(p);
+  toast('Preferências de notificação salvas.');
+  updateActivity();
+}
+function updateActivity(){
+  const root=document.getElementById('activity'); if(!root) return;
+  const items=[];
+  const today=new Date().toISOString().slice(0,10);
+  // recent clients
+  readClients().slice(0,3).forEach(c=>{
+    items.push({t:c.updatedAt||c.createdAt||'', html:`<b>Cliente: ${E(c.name)}</b>Cadastrado / atualizado`});
+  });
+  // recent quotes
+  readQ().slice(0,4).forEach(o=>{
+    items.push({t:o.date||'', html:`<b>Orçamento ${E(o.num)}</b>${E(o.svc)} · ${R$(o.total)} · ${E(o.status)}`});
+  });
+  // recent OS
+  readOS().slice(0,4).forEach(o=>{
+    items.push({t:o.updatedAt||o.createdAt||'', html:`<b>OS ${E(o.number)}</b>${E(o.title)} · ${E(o.status)}`});
+  });
+  // agenda next
+  const p=getPrefs();
+  if(p.notifAgenda!==false){
+    readAg().filter(a=>a.d>=today).slice(0,3).forEach(a=>{
+      items.push({t:a.d+'T'+ (a.h||'00:00'), html:`<b>Agenda: ${E(a.t)}</b>${a.d.split('-').reverse().join('/')} ${E(a.h||'')}`});
+    });
+  }
+  // overdue OS
+  if(p.notifOS!==false){
+    readOS().filter(o=>o.end && o.end<today && o.status!=='Concluída').forEach(o=>{
+      items.push({t:o.end, html:`<b style="color:#f5a623">OS atrasada: ${E(o.number)}</b>${E(o.title)} · entrega prevista ${o.end.split('-').reverse().join('/')}`});
+    });
+  }
+  // pending quotes old
+  if(p.notifOrc){
+    const limit=new Date(); limit.setDate(limit.getDate()-7);
+    const lim=limit.toISOString().slice(0,10);
+    readQ().filter(o=>o.status==='Pendente' && o.date && o.date<lim).forEach(o=>{
+      items.push({t:o.date, html:`<b style="color:#f5a623">Orçamento pendente: ${E(o.num)}</b>Há mais de 7 dias · ${R$(o.total)}`});
+    });
+  }
+  items.sort((a,b)=> (b.t||'').localeCompare(a.t||''));
+  const top=items.slice(0,8);
+  if(!top.length){
+    root.innerHTML='<div><b>Sistema preparado</b>Aguardando os primeiros cadastros.</div>';
+  } else {
+    root.innerHTML=top.map(i=>`<div>${i.html}</div>`).join('');
+  }
+}
+function exportBackup(){
+  const data={
+    app:'ANB PLAN',
+    version:'5.1-local',
+    createdAt:new Date().toISOString(),
+    settings:getPrefs(),
+    clients:readClients(),
+    orders:readOS(),
+    technicalRecords:readTech(),
+    quotes:readQ(),
+    agenda:readAg(),
+    materials:readM(), materialCatalog:readCat(),
+    finance:readF(),
+    leads:readA()
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='ANB_PLAN_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Backup exportado.');
+}
+function importBackup(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(d.app!=='ANB PLAN'||!d.settings)throw Error('Arquivo inválido');
+      persistPrefs(d.settings);
+      if(Array.isArray(d.clients))lsSet('anb_v2_clients',JSON.stringify(d.clients));
+      if(Array.isArray(d.orders))lsSet('anb_v3_service_orders',JSON.stringify(d.orders));
+      if(Array.isArray(d.technicalRecords))lsSet('anb_v3_technical_records',JSON.stringify(d.technicalRecords));
+      if(Array.isArray(d.quotes))lsSet('anb_v4_quotes',JSON.stringify(d.quotes));
+      if(Array.isArray(d.materials))lsSet('anb_v4_mat',JSON.stringify(d.materials));
+      if(Array.isArray(d.materialCatalog))lsSet('anb_v4_mat_catalog',JSON.stringify(d.materialCatalog));
+      if(Array.isArray(d.finance))lsSet('anb_v4_fin',JSON.stringify(d.finance));
+      if(Array.isArray(d.leads))lsSet('anb_v4_leads',JSON.stringify(d.leads));
+      if(Array.isArray(d.agenda))lsSet('anb_v4_agenda',JSON.stringify(d.agenda));
+      loadPrefs();
+      renderClients();updateClientDashboard();
+      refreshOSClients();renderOS();updateOSStats();
+      refreshTechOS();renderTechRecords();
+      rQ();rAg();allR();
+      toast('Backup restaurado com sucesso.');
+    }catch(e){toast('Não foi possível restaurar: arquivo inválido.');}
+  };
+  r.readAsText(f);
+  ev.target.value='';
+}
+
+/* ===== Clientes ===== */
+const CLIENT_KEY='anb_v2_clients';
+function readClients(){try{return JSON.parse(lsGet(CLIENT_KEY)||'[]')}catch(e){return []}}
+function writeClients(items){lsSet(CLIENT_KEY,JSON.stringify(items))}
+function saveClient(ev){
+  ev.preventDefault();
+  const id=document.getElementById('clientId').value;
+  const item={
+    id:id||('cli_'+Date.now()),
+    name:safeText(document.getElementById('clientName').value),
+    kind:document.getElementById('clientKind').value,
+    document:safeText(document.getElementById('clientDocument').value),
+    phone:safeText(document.getElementById('clientPhone').value),
+    email:safeText(document.getElementById('clientEmail').value),
+    city:safeText(document.getElementById('clientCity').value),
+    neighborhood:safeText(document.getElementById('clientNeighborhood').value),
+    address:safeText(document.getElementById('clientAddress').value),
+    notes:safeText(document.getElementById('clientNotes').value),
+    updatedAt:new Date().toISOString()
+  };
+  let items=readClients();
+  if(id){items=items.map(x=>x.id===id?item:x)}
+  else{item.createdAt=item.updatedAt;items.unshift(item)}
+  writeClients(items);
+  resetClientForm();
+  renderClients();
+  updateClientDashboard();
+  toast(id?'Cliente atualizado.':'Cliente cadastrado.');
+  updateActivity();
+}
+function resetClientForm(){
+  document.getElementById('clientForm').reset();
+  document.getElementById('clientId').value='';
+  document.getElementById('clientCity').value='Sorocaba - SP';
+  document.getElementById('clientFormTitle').textContent='Cadastrar cliente';
+  document.getElementById('clientSaveBtn').textContent='Salvar cliente';
+}
+function editClient(id){
+  const c=readClients().find(x=>x.id===id);if(!c)return;
+  const map={clientId:'id',clientName:'name',clientKind:'kind',clientDocument:'document',clientPhone:'phone',clientEmail:'email',clientCity:'city',clientNeighborhood:'neighborhood',clientAddress:'address',clientNotes:'notes'};
+  Object.entries(map).forEach(([field,key])=>document.getElementById(field).value=c[key]||'');
+  document.getElementById('clientFormTitle').textContent='Editar cliente';
+  document.getElementById('clientSaveBtn').textContent='Salvar alterações';
+  document.getElementById('clientName').focus();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteClient(id){
+  const c=readClients().find(x=>x.id===id);
+  if(!c||!ask('Excluir o cadastro de '+c.name+'?'))return;
+  writeClients(readClients().filter(x=>x.id!==id));
+  renderClients();updateClientDashboard();
+}
+function renderClients(){
+  const root=document.getElementById('clientList');if(!root)return;
+  const term=safeText(document.getElementById('clientSearch').value).toLocaleLowerCase('pt-BR');
+  const all=readClients();
+  const filtered=all.filter(c=>[c.name,c.phone,c.email,c.city,c.document].join(' ').toLocaleLowerCase('pt-BR').includes(term));
+  document.getElementById('clientCount').textContent=all.length+' cadastro(s)';
+  root.replaceChildren();
+  if(!filtered.length){
+    const empty=document.createElement('div');
+    empty.className='client-empty';
+    empty.textContent=all.length?'Nenhum cliente corresponde à busca.':'Nenhum cliente cadastrado ainda.';
+    root.appendChild(empty);return;
+  }
+  filtered.forEach(c=>{
+    const card=document.createElement('article');card.className='client-item';
+    const top=document.createElement('div');top.className='client-item-top';
+    const name=document.createElement('strong');name.textContent=c.name;
+    const type=document.createElement('span');type.className='client-type';type.textContent=c.kind;
+    top.append(name,type);
+    const meta=document.createElement('div');meta.className='client-meta';
+    [c.phone,c.email,c.city,c.document].filter(Boolean).forEach(v=>{const span=document.createElement('span');span.textContent=v;meta.appendChild(span)});
+    const actions=document.createElement('div');actions.className='client-actions';
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.addEventListener('click',()=>editClient(c.id));
+    const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Excluir';del.addEventListener('click',()=>deleteClient(c.id));
+    actions.append(edit,del);
+    card.append(top,meta);
+    if(c.address){const addr=document.createElement('small');addr.className='muted';addr.textContent=c.address;card.append(addr)}
+    if(c.notes){const note=document.createElement('small');note.className='muted';note.textContent='Obs.: '+c.notes;card.append(note)}
+    card.append(actions);
+    root.appendChild(card);
+  });
+}
+function updateClientDashboard(){const el=document.getElementById('sClientes');if(el)el.textContent=readClients().length}
+
+/* ===== OS ===== */
+const OS_KEY='anb_v3_service_orders';
+function readOS(){try{return JSON.parse(lsGet(OS_KEY)||'[]')}catch(e){return []}}
+function writeOS(items){lsSet(OS_KEY,JSON.stringify(items))}
+function refreshOSClients(){
+  const sel=document.getElementById('osClient');if(!sel)return;
+  const selected=sel.value;
+  sel.innerHTML='<option value="">Selecione um cliente</option>';
+  readClients().forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.appendChild(o)});
+  if(selected)sel.value=selected;
+}
+function resetOSForm(){
+  const f=document.getElementById('osForm');if(!f)return;
+  f.reset();
+  document.getElementById('osId').value='';
+  document.getElementById('osFormTitle').textContent='Criar Ordem de Serviço';
+  document.getElementById('osSaveBtn').textContent='Salvar OS';
+  refreshOSClients();
+}
+function saveOS(ev){
+  ev.preventDefault();
+  const id=document.getElementById('osId').value;
+  const clientId=document.getElementById('osClient').value;
+  const client=readClients().find(c=>c.id===clientId);
+  if(!client){toast('Selecione um cliente cadastrado.');return}
+  const now=new Date().toISOString();
+  const item={
+    id:id||'os_'+Date.now(),
+    number:id?(readOS().find(x=>x.id===id)?.number||''):'OS-'+String(Date.now()).slice(-6),
+    clientId,clientName:client.name,
+    title:safeText(document.getElementById('osTitle').value),
+    service:document.getElementById('osService').value,
+    status:document.getElementById('osStatus').value,
+    responsible:safeText(document.getElementById('osResponsible').value),
+    team:safeText(document.getElementById('osTeam').value),
+    start:safeText(document.getElementById('osStart').value),
+    end:safeText(document.getElementById('osEnd').value),
+    address:safeText(document.getElementById('osAddress').value),
+    description:safeText(document.getElementById('osDescription').value),
+    notes:safeText(document.getElementById('osNotes').value),
+    updatedAt:now
+  };
+  let arr=readOS();
+  if(id){arr=arr.map(x=>x.id===id?item:x)}
+  else{item.createdAt=now;arr.unshift(item)}
+  writeOS(arr);
+  resetOSForm();
+  renderOS();updateOSStats();
+  toast(id?'OS atualizada.':'OS criada.');
+  updateActivity();
+}
+function editOS(id){
+  const o=readOS().find(x=>x.id===id);if(!o)return;
+  const map={osId:'id',osClient:'clientId',osTitle:'title',osService:'service',osStatus:'status',osResponsible:'responsible',osTeam:'team',osStart:'start',osEnd:'end',osAddress:'address',osDescription:'description',osNotes:'notes'};
+  refreshOSClients();
+  Object.entries(map).forEach(([field,key])=>document.getElementById(field).value=o[key]||'');
+  document.getElementById('osFormTitle').textContent='Editar Ordem de Serviço '+o.number;
+  document.getElementById('osSaveBtn').textContent='Salvar alterações';
+  document.getElementById('osFormPanel').scrollIntoView({behavior:'smooth'});
+}
+function deleteOS(id){
+  const o=readOS().find(x=>x.id===id);
+  if(!o||!ask('Excluir a Ordem de Serviço '+o.number+'?'))return;
+  writeOS(readOS().filter(x=>x.id!==id));
+  renderOS();updateOSStats();
+}
+function renderOS(){
+  const root=document.getElementById('osList');if(!root)return;
+  const term=safeText(document.getElementById('osSearch')?.value).toLocaleLowerCase('pt-BR');
+  const all=readOS();
+  const filtered=all.filter(o=>[o.number,o.clientName,o.title,o.service,o.status,o.address].join(' ').toLocaleLowerCase('pt-BR').includes(term));
+  document.getElementById('osCount').textContent=all.length+' ordem(ns) cadastrada(s)';
+  root.replaceChildren();
+  if(!filtered.length){
+    const empty=document.createElement('div');empty.className='client-empty';
+    empty.textContent=all.length?'Nenhuma OS corresponde à busca.':'Nenhuma OS cadastrada ainda.';
+    root.appendChild(empty);return;
+  }
+  filtered.forEach(o=>{
+    const card=document.createElement('article');card.className='client-item';card.dataset.os=o.id;
+    const top=document.createElement('div');top.className='client-item-top';
+    const name=document.createElement('strong');name.textContent=o.number+' — '+o.title;
+    const type=document.createElement('span');type.className='client-type';type.textContent=o.status;
+    top.append(name,type);
+    const details=document.createElement('div');details.className='client-item-details';
+    details.textContent='Cliente: '+o.clientName+' · Serviço: '+o.service+' · '+(o.start?('Início: '+o.start):'Início não definido')+(o.end?' · Entrega: '+o.end:'');
+    const desc=document.createElement('p');desc.className='muted';desc.textContent=o.description||'Sem descrição cadastrada.';
+    const actions=document.createElement('div');actions.className='client-actions';
+    const edit=document.createElement('button');edit.className='btn';edit.textContent='Editar';edit.onclick=()=>editOS(o.id);
+    const del=document.createElement('button');del.className='btn danger';del.textContent='Excluir';del.onclick=()=>deleteOS(o.id);
+    const ph=document.createElement('button');ph.type='button';ph.className='phbtn';ph.textContent='📷 Fotos';ph.onclick=()=>openPh(o.id);
+    actions.append(edit,del,ph);
+    card.append(top,details,desc);
+    if(o.address){const ad=document.createElement('div');ad.className='client-item-details';ad.textContent='Obra: '+o.address;card.appendChild(ad)}
+    card.appendChild(actions);
+    root.appendChild(card);
+  });
+}
+function updateOSStats(){
+  const arr=readOS();
+  const put=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n};
+  put('osTotal',arr.length);
+  put('osWaiting',arr.filter(x=>['Aguardando programação','Programada'].includes(x.status)).length);
+  put('osRunning',arr.filter(x=>['Em execução','Em vistoria'].includes(x.status)).length);
+  put('osDone',arr.filter(x=>x.status==='Concluída').length);
+  put('stWait',arr.filter(x=>['Aguardando programação','Programada'].includes(x.status)).length);
+  put('stRun',arr.filter(x=>['Em execução','Em vistoria'].includes(x.status)).length);
+  put('stDone',arr.filter(x=>x.status==='Concluída').length);
+  const dash=document.getElementById('sObras');
+  if(dash)dash.textContent=arr.filter(x=>x.status==='Em execução').length;
+  const nObra=document.getElementById('nObra');
+  if(nObra)nObra.textContent=arr.length;
+}
+
+/* ===== Tech ===== */
+const TECH_KEY='anb_v3_technical_records';
+function readTech(){try{return JSON.parse(lsGet(TECH_KEY)||'[]')}catch(e){return []}}
+function writeTech(arr){lsSet(TECH_KEY,JSON.stringify(arr))}
+function refreshTechOS(){
+  const sel=document.getElementById('techOS');if(!sel)return;
+  const current=sel.value;
+  sel.innerHTML='<option value="">Selecione uma OS</option>';
+  readOS().forEach(o=>{
+    const opt=document.createElement('option');
+    opt.value=o.id;
+    opt.textContent=o.number+' — '+o.clientName+' — '+o.title;
+    sel.appendChild(opt);
+  });
+  if(current)sel.value=current;
+}
+function resetTechForm(){
+  const f=document.getElementById('techForm');if(!f)return;
+  f.reset();
+  document.getElementById('techDate').value=new Date().toISOString().slice(0,10);
+  refreshTechOS();
+}
+function saveTech(ev){
+  ev.preventDefault();
+  const osId=document.getElementById('techOS').value;
+  const os=readOS().find(x=>x.id===osId);
+  if(!os){toast('Selecione uma OS cadastrada.');return}
+  const checks=[...document.querySelectorAll('input[name="techCheck"]:checked')].map(x=>x.value);
+  const record={
+    id:'tech_'+Date.now(),osId,osNumber:os.number,clientName:os.clientName,title:os.title,
+    stage:safeText(document.getElementById('techStage').value),
+    date:safeText(document.getElementById('techDate').value),
+    measures:safeText(document.getElementById('techMeasures').value),
+    materials:safeText(document.getElementById('techMaterials').value),
+    notes:safeText(document.getElementById('techNotes').value),
+    pending:safeText(document.getElementById('techPending').value),
+    checks,createdAt:new Date().toISOString()
+  };
+  const arr=readTech();arr.unshift(record);writeTech(arr);
+  resetTechForm();renderTechRecords();
+  toast('Registro técnico salvo.');
+  updateActivity();
+}
+function deleteTechRecord(id){
+  if(!ask('Excluir este registro técnico?'))return;
+  writeTech(readTech().filter(r=>r.id!==id));
+  renderTechRecords();
+}
+function renderTechRecords(){
+  const root=document.getElementById('techRecords');if(!root)return;
+  const all=readTech();
+  const term=(document.getElementById('techSearch')?.value||'').toLocaleLowerCase('pt-BR');
+  const filtered=all.filter(r=>[r.osNumber,r.clientName,r.title,r.stage,r.measures,r.materials,r.notes,r.pending].join(' ').toLocaleLowerCase('pt-BR').includes(term));
+  document.getElementById('techRecordsCount').textContent=all.length+' registro(s)';
+  root.replaceChildren();
+  if(!filtered.length){
+    const empty=document.createElement('div');empty.className='client-empty';
+    empty.textContent=all.length?'Nenhum registro corresponde à busca.':'Ainda não há registros técnicos.';
+    root.appendChild(empty);
+  }
+  filtered.forEach(r=>{
+    const card=document.createElement('article');card.className='tech-record-card';
+    const h=document.createElement('h3');h.textContent=r.osNumber+' — '+r.title;
+    const meta=document.createElement('div');meta.className='record-meta';
+    meta.textContent=r.clientName+' · '+(r.date||'Data não informada')+(r.stage?' · '+r.stage:'');
+    card.append(h,meta);
+    [['Medições',r.measures],['Materiais',r.materials],['Notas técnicas',r.notes],['Pendências',r.pending]].forEach(([label,val])=>{
+      if(val){const p=document.createElement('p');p.textContent=label+': '+val;card.appendChild(p)}
+    });
+    if(r.checks?.length){const p=document.createElement('p');p.textContent='Checklist concluído ('+r.checks.length+'/6): '+r.checks.join(' · ');card.appendChild(p)}
+    const actions=document.createElement('div');actions.className='client-actions';
+    const del=document.createElement('button');del.className='danger';del.textContent='Excluir registro';del.onclick=()=>deleteTechRecord(r.id);
+    actions.appendChild(del);card.appendChild(actions);
+    root.appendChild(card);
+  });
+  const osCount=document.getElementById('techOSCount');if(osCount)osCount.textContent=readOS().length;
+  const recordCount=document.getElementById('techRecordCount');if(recordCount)recordCount.textContent=all.length;
+  const pendingCount=document.getElementById('techPendingCount');if(pendingCount)pendingCount.textContent=all.filter(r=>r.pending&&r.pending.trim()).length;
+  const checks=all.reduce((sum,r)=>sum+(r.checks?.length||0),0);
+  const total=all.length*6;
+  const checkEl=document.getElementById('techChecklistCount');
+  if(checkEl)checkEl.textContent=total?Math.round(checks/total*100)+'%':'0%';
+}
+
+/* ===== Orçamentos ===== */
+const readQ=()=>rd('anb_v4_quotes');
+const readAg=()=>rd('anb_v4_agenda');
+let qi=[];
+function addQI(d,u,q,p){qi.push({d:d||'',u:u||'m²',q:q||'',p:p||''});rQI()}
+function rQI(){
+  const el=document.getElementById('qItems');
+  el.innerHTML=qi.map((x,i)=>`<div class="irow" data-i="${i}"><input data-k="d" value="${E(x.d)}" placeholder="Descrição"><select data-k="u">${['m²','m','un','vb','hs'].map(u=>`<option${x.u===u?' selected':''}>${u}</option>`).join('')}</select><input data-k="q" type="number" step="any" value="${E(x.q)}" placeholder="Qtd"><input data-k="p" type="number" step="any" value="${E(x.p)}" placeholder="R$"><button type="button" class="btn ghost" data-del="${i}">✕</button></div>`).join('');
+  qT();
+}
+document.getElementById('qItems').addEventListener('input',e=>{
+  const r=e.target.closest('[data-i]');
+  if(r&&e.target.dataset.k){qi[+r.dataset.i][e.target.dataset.k]=e.target.value;qT()}
+});
+document.getElementById('qItems').addEventListener('click',e=>{
+  if(e.target.dataset.del!==undefined){qi.splice(+e.target.dataset.del,1);rQI()}
+});
+const tot=a=>a.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.p)||0),0);
+function qT(){document.getElementById('qTotal').textContent=R$(tot(qi))}
+function fillClients(){
+  const o='<option value="">Selecione</option>'+readClients().map(c=>`<option value="${E(c.id)}">${E(c.name)}</option>`).join('');
+  ['qClient','agClient'].forEach(id=>{
+    const s=document.getElementById(id);if(!s)return;
+    const v=s.value;s.innerHTML=o;s.value=v;
+  });
+}
+function resetQ(){
+  document.getElementById('qForm').reset();
+  document.getElementById('qId').value='';
+  document.getElementById('qTitle').textContent='Novo orçamento';
+  qi=[];addQI();addQI();
+  fillClients();
+  const p=getPrefs();
+  ['orcValidity:qVal','orcPayment:qCond','orcMethod:qMeth'].forEach(x=>{
+    const[a,b]=x.split(':');
+    if(p[a]&&document.getElementById(b))document.getElementById(b).value=p[a];
+  });
+  showView('orcamentos');
+}
+function saveQ(ev){
+  ev.preventDefault();
+  const l=readQ(),id=document.getElementById('qId').value,g=i=>document.getElementById(i).value;
+  const items=qi.filter(x=>x.d.trim());
+  if(!items.length){toast('Adicione ao menos um item.');return}
+  let o=l.find(x=>x.id===id);
+  if(!o){
+    const pf=(getPrefs().orcPrefix||'ANB-ORC');
+    const n=l.reduce((m,x)=>Math.max(m,x.n||0),0)+1;
+    o={id:'q_'+Date.now(),n,num:pf+'-'+String(n).padStart(4,'0'),status:'Pendente',date:new Date().toISOString().slice(0,10)};
+    l.unshift(o);
+  }
+  Object.assign(o,{client:g('qClient'),svc:g('qSvc'),val:g('qVal'),cond:g('qCond'),meth:g('qMeth'),notes:g('qNotes'),items:JSON.parse(JSON.stringify(items)),total:tot(items)});
+  lsSet('anb_v4_quotes',JSON.stringify(l));
+  resetQ();rQ();
+  toast('Orçamento salvo.');
+  updateActivity();
+}
+function rQ(){
+  const l=readQ(),cs=readClients(),root=document.getElementById('qList');
+  document.getElementById('qCount').textContent=l.length+' registro(s)';
+  root.innerHTML=l.length?l.map(o=>{
+    const c=cs.find(x=>x.id===o.client);
+    return `<article class="client-item" data-id="${o.id}">
+      <div class="client-item-top"><strong>${E(o.num)} — ${E(c?c.name:'(cliente removido)')}</strong><span class="client-type">${R$(o.total)}</span></div>
+      <div class="client-meta"><span>${E(o.svc)}</span><span>${o.date.split('-').reverse().join('/')}</span></div>
+      <div class="client-actions">
+        <select class="qsel" data-st>${['Pendente','Aprovado','Recusado'].map(s=>`<option${o.status===s?' selected':''}>${s}</option>`).join('')}</select>
+        ${o.status==='Aprovado'?(o.osId?'<button data-a="vos">Ver OS</button>':'<button data-a="gos">Gerar OS</button>'):''}
+        <a class="wa" target="_blank" rel="noopener" href="${waLink(o,c)}">WhatsApp</a>
+        <button data-a="pdf">Visualizar PDF</button>
+        <button data-a="ed">Editar</button>
+        <button class="danger" data-a="del">Excluir</button>
+      </div>
+    </article>`;
+  }).join(''):'<div class="client-empty">Nenhum orçamento ainda.</div>';
+  updDash();
+}
+document.getElementById('qList').addEventListener('click',e=>{
+  const a=e.target.dataset.a,r=e.target.closest('[data-id]');
+  if(!a||!r)return;
+  const l=readQ(),o=l.find(x=>x.id===r.dataset.id);if(!o)return;
+  if(a==='pdf')showPDF(o);
+  if(a==='vos')showView('obras');
+  if(a==='gos')genOS(o,l);
+  if(a==='del'&&ask('Excluir '+o.num+'?')){lsSet('anb_v4_quotes',JSON.stringify(l.filter(x=>x.id!==o.id)));rQ()}
+  if(a==='ed'){
+    document.getElementById('qId').value=o.id;
+    fillClients();
+    const s=(i,v)=>{const el=document.getElementById(i);if(el)el.value=v};
+    s('qClient',o.client);s('qSvc',o.svc);s('qVal',o.val);s('qCond',o.cond);s('qMeth',o.meth);s('qNotes',o.notes||'');
+    qi=JSON.parse(JSON.stringify(o.items));rQI();
+    document.getElementById('qTitle').textContent='Editando '+o.num;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+document.getElementById('qList').addEventListener('change',e=>{
+  if(e.target.dataset.st===undefined)return;
+  const l=readQ(),o=l.find(x=>x.id===e.target.closest('[data-id]').dataset.id);
+  if(o){o.status=e.target.value;lsSet('anb_v4_quotes',JSON.stringify(l));rQ()}
+});
+
+let cur=null;
+function showPDF(o){
+  cur=o;
+  const p=getPrefs(),c=readClients().find(x=>x.id===o.client)||{},logo=document.getElementById('brandLogo').src;
+  const rows=o.items.map(x=>`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${E(x.q)}</td><td class="r">${R$(x.p)}</td><td class="r">${R$((x.q||0)*(x.p||0))}</td></tr>`).join('');
+  document.getElementById('pdfPaper').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b4f80;padding-bottom:12px">
+      <img src="${logo}" style="height:80px">
+      <div style="text-align:right"><h1>ORÇAMENTO</h1><b>${E(o.num)}</b><br><small>${o.date.split('-').reverse().join('/')} · Válido por ${E(o.val)}</small></div>
+    </div>
+    <p><b>${E(p.companyName||'ANB PLAN')}</b> — ${E(p.companyActivity||'Construções Inteligentes')}<br>
+    <small>${E([p.companyPhone,p.companyEmail,p.companyCity].filter(Boolean).join(' · '))}</small></p>
+    <p><b>Cliente:</b> ${E(c.name||'-')}<br><small>${E([c.phone,c.email,c.address,c.city].filter(Boolean).join(' · '))}</small></p>
+    <p><b>Serviço:</b> ${E(o.svc)}</p>
+    <table><tr><th>Descrição</th><th>Un</th><th>Qtd</th><th class="r">Unitário</th><th class="r">Subtotal</th></tr>${rows}</table>
+    <div class="tot">TOTAL: ${R$(o.total)}</div>
+    <p><b>Pagamento:</b> ${E(o.cond)} · ${E(o.meth)}</p>
+    ${o.notes?`<p><b>Observações:</b> ${E(o.notes)}</p>`:''}
+    <div style="display:flex;gap:50px;margin-top:50px;text-align:center">
+      <div style="flex:1;border-top:1px solid #333;padding-top:5px"><small>${E(p.companyName||'ANB PLAN')}</small></div>
+      <div style="flex:1;border-top:1px solid #333;padding-top:5px"><small>${E(c.name||'Cliente')}</small></div>
+    </div>`;
+  document.getElementById('pdfBox').classList.add('on');
+}
+function ld(src,ok){return new Promise((res,rej)=>{if(ok()){res();return}const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function pdfDown(){
+  toast('Gerando PDF...');
+  try{
+    await ld('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
+    await ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+    const el=document.getElementById('pdfPaper'),z=el.style.zoom;el.style.zoom=1;
+    const cv=await html2canvas(el,{scale:2,backgroundColor:'#fff'});
+    el.style.zoom=z;
+    const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),w=210,h=cv.height*w/cv.width,img=cv.toDataURL('image/jpeg',.92);
+    for(let y=0;y<h;y+=297){if(y)d.addPage();d.addImage(img,'JPEG',0,-y,w,h)}
+    d.save((cur.num||'orcamento')+'.pdf');
+    toast('PDF baixado.');
+  }catch(e){toast('Não foi possível gerar o PDF. Use Imprimir.');}
+}
+function waLink(o,c){
+  const p=getPrefs(),d=String((c&&c.phone)||'').replace(/\D/g,''),n=d.length>=10&&d.length<=11?'55'+d:d;
+  const t='Olá, '+(c?c.name:'')+'! Segue o orçamento '+o.num+' da '+(p.companyName||'ANB PLAN')+'.\nServiço: '+o.svc+'\nTotal: '+R$(o.total)+'\nPagamento: '+o.cond+' ('+o.meth+')\nValidade: '+o.val+'\nO PDF segue em anexo. Qualquer dúvida, estou à disposição.';
+  return 'https://wa.me/'+n+'?text='+encodeURIComponent(t);
+}
+function genOS(o,l){
+  const c=readClients().find(x=>x.id===o.client);
+  if(!c){toast('Cliente do orçamento não encontrado.');return}
+  const now=new Date().toISOString();
+  const os={
+    id:'os_'+Date.now(),number:'OS-'+String(Date.now()).slice(-6),
+    clientId:c.id,clientName:c.name,title:o.svc+' — '+o.num,service:o.svc,
+    status:'Aguardando programação',responsible:'',team:'',start:'',end:'',
+    address:[c.address,c.neighborhood,c.city].filter(Boolean).join(', '),
+    description:o.items.map(x=>x.q+' '+x.u+' '+x.d).join('; '),
+    notes:'Origem: orçamento '+o.num+' · '+R$(o.total)+' · '+o.cond+' ('+o.meth+')'+(o.notes?' · '+o.notes:''),
+    createdAt:now,updatedAt:now
+  };
+  const a=readOS();a.unshift(os);writeOS(a);
+  o.osId=os.id;lsSet('anb_v4_quotes',JSON.stringify(l));
+  renderOS();updateOSStats();rQ();
+  toast('OS criada em Obras / OS.');
+}
+
+/* ===== Agenda ===== */
+function saveAg(ev){
+  ev.preventDefault();
+  const g=i=>document.getElementById(i).value,l=readAg();
+  l.push({id:'a_'+Date.now(),t:g('agTitle'),d:g('agDate'),h:g('agTime'),c:g('agClient'),p:g('agPlace')});
+  lsSet('anb_v4_agenda',JSON.stringify(l));
+  document.getElementById('agForm').reset();
+  rAg();toast('Compromisso agendado.');
+  updateActivity();
+}
+function rAg(){
+  const l=readAg().sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)),cs=readClients(),root=document.getElementById('agList');
+  document.getElementById('agCount').textContent=l.length+' registro(s)';
+  root.innerHTML=l.length?l.map(a=>{
+    const c=cs.find(x=>x.id===a.c);
+    return `<article class="client-item">
+      <div class="client-item-top"><strong>${E(a.t)}</strong><span class="client-type">${a.d.split('-').reverse().join('/')} ${E(a.h)}</span></div>
+      <div class="client-meta"><span>${E(c?c.name:'')}</span><span>${E(a.p)}</span></div>
+      <div class="client-actions"><button class="danger" data-ag="${a.id}">Excluir</button></div>
+    </article>`;
+  }).join(''):'<div class="client-empty">Nenhum compromisso.</div>';
+  updDash();
+}
+document.getElementById('agList').addEventListener('click',e=>{
+  const id=e.target.dataset.ag;
+  if(id&&ask('Excluir compromisso?')){lsSet('anb_v4_agenda',JSON.stringify(readAg().filter(x=>x.id!==id)));rAg()}
+});
+function updDash(){
+  const q=readQ().length,a=readAg().filter(x=>x.d>=new Date().toISOString().slice(0,10)).length,m=Math.max(q,a,readOS().length,1);
+  const s=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v};
+  s('sOrc',q);s('nOrc',q);s('sAgenda',a);s('nAgenda',a);
+  [['barOrc',q],['barAgenda',a],['barObra',readOS().length]].forEach(([i,v])=>{
+    const e=document.getElementById(i);if(e)e.style.width=(v/m*100)+'%';
+  });
+}
+
+/* ===== Materiais / Financeiro / Atende / Relatórios ===== */
+const mk=k=>()=>rd(k),W=(k,v)=>lsSet(k,JSON.stringify(v));
+const readM=mk('anb_v4_mat'),readF=mk('anb_v4_fin'),readA=mk('anb_v4_leads');
+const D=d=>d.split('-').reverse().join('/');
+function osOpts(){return '<option value="">Sem vínculo</option>'+readOS().map(o=>`<option value="${E(o.id)}">${E(o.title||o.name||o.id)}</option>`).join('')}
+/* ===== Catálogo de materiais ===== */
+const CAT_KEY='anb_v4_mat_catalog';
+function readCat(){try{return JSON.parse(lsGet(CAT_KEY)||'[]')}catch(e){return []}}
+function writeCat(arr){lsSet(CAT_KEY,JSON.stringify(arr))}
+function resetCatMat(){
+  const f=document.getElementById('catForm'); if(f) f.reset();
+  const id=document.getElementById('catId'); if(id) id.value='';
+  const t=document.getElementById('catFormTitle'); if(t) t.textContent='Cadastrar material';
+  const b=document.getElementById('catSaveBtn'); if(b) b.textContent='Salvar material';
+}
+function saveCatMat(ev){
+  ev.preventDefault();
+  const id=document.getElementById('catId').value;
+  const item={
+    id:id||('mat_'+Date.now()),
+    name:safeText(document.getElementById('catName').value),
+    un:document.getElementById('catUn').value,
+    cost:parseFloat(document.getElementById('catCost').value)||0,
+    category:document.getElementById('catCategory').value,
+    supplier:safeText(document.getElementById('catSupplier').value),
+    notes:safeText(document.getElementById('catNotes').value),
+    updatedAt:new Date().toISOString()
+  };
+  if(!item.name){ toast('Informe o nome do material.'); return; }
+  let arr=readCat();
+  if(id) arr=arr.map(x=>x.id===id?item:x);
+  else { item.createdAt=item.updatedAt; arr.unshift(item); }
+  writeCat(arr);
+  resetCatMat();
+  renderCatMat();
+  rMI(); // refresh recipe selects
+  toast(id?'Material atualizado no catálogo.':'Material cadastrado.');
+}
+function editCatMat(id){
+  const c=readCat().find(x=>x.id===id); if(!c) return;
+  document.getElementById('catId').value=c.id;
+  document.getElementById('catName').value=c.name||'';
+  document.getElementById('catUn').value=c.un||'un';
+  document.getElementById('catCost').value=c.cost||'';
+  document.getElementById('catCategory').value=c.category||'Outro';
+  document.getElementById('catSupplier').value=c.supplier||'';
+  document.getElementById('catNotes').value=c.notes||'';
+  document.getElementById('catFormTitle').textContent='Editar material';
+  document.getElementById('catSaveBtn').textContent='Salvar alterações';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteCatMat(id){
+  const c=readCat().find(x=>x.id===id);
+  if(!c||!ask('Excluir "'+c.name+'" do catálogo?')) return;
+  writeCat(readCat().filter(x=>x.id!==id));
+  renderCatMat();
+  rMI();
+  toast('Material removido do catálogo.');
+}
+function renderCatMat(){
+  const root=document.getElementById('catList'); if(!root) return;
+  const all=readCat();
+  const term=(document.getElementById('catSearch')?.value||'').toLocaleLowerCase('pt-BR');
+  const filtered=all.filter(c=>[c.name,c.category,c.supplier,c.notes].join(' ').toLocaleLowerCase('pt-BR').includes(term));
+  const st=document.getElementById('catCountStat'); if(st) st.textContent=all.length;
+  const wc=document.getElementById('catWithCost'); if(wc) wc.textContent=all.filter(x=>x.cost>0).length;
+  const lc=document.getElementById('catListCount'); if(lc) lc.textContent=all.length+' material(is)';
+  root.replaceChildren();
+  if(!filtered.length){
+    const empty=document.createElement('div');
+    empty.className='client-empty';
+    empty.textContent=all.length?'Nenhum material corresponde à busca.':'Nenhum material no catálogo. Cadastre para usar nas receitas.';
+    root.appendChild(empty); return;
+  }
+  filtered.forEach(c=>{
+    const card=document.createElement('article'); card.className='client-item';
+    card.innerHTML=`<div class="client-item-top"><strong>${E(c.name)}</strong><span class="client-type">${E(c.category||'')}</span></div>
+      <div class="client-meta"><span>${E(c.un)}</span><span>${c.cost?R$(c.cost):'Sem custo'}</span><span>${E(c.supplier||'')}</span></div>
+      ${c.notes?`<div class="client-item-details">${E(c.notes)}</div>`:''}
+      <div class="client-actions">
+        <button type="button" data-ce="${E(c.id)}">Editar</button>
+        <button type="button" class="danger" data-cd="${E(c.id)}">Excluir</button>
+        <button type="button" data-cr="${E(c.id)}">Usar na receita</button>
+      </div>`;
+    root.appendChild(card);
+  });
+}
+const __catList=document.getElementById('catList'); if(__catList) __catList.addEventListener('click',e=>{
+  const ce=e.target.dataset.ce, cd=e.target.dataset.cd, cr=e.target.dataset.cr;
+  if(ce) editCatMat(ce);
+  if(cd) deleteCatMat(cd);
+  if(cr){
+    const c=readCat().find(x=>x.id===cr);
+    if(!c) return;
+    showView('materiais');
+    addMI(c.name, c.un, '', c.cost||'');
+    toast('Item adicionado à receita. Selecione a OS e salve.');
+  }
+});
+
+let mi=[]; // recipe line items {n,u,q,c,catId}
+function addMI(n,u,q,c,catId){
+  mi.push({n:n||'',u:u||'un',q:q||'',c:c||'',catId:catId||''});
+  rMI();
+}
+function catOptionsHtml(selectedId){
+  const opts=['<option value="">— Digitar / catálogo —</option>'];
+  readCat().forEach(c=>{
+    opts.push(`<option value="${E(c.id)}"${c.id===selectedId?' selected':''}>${E(c.name)}</option>`);
+  });
+  return opts.join('');
+}
+function rMI(){
+  const el=document.getElementById('mItems');
+  if(!el) return;
+  el.innerHTML = mi.map((x,i)=>`<div class="mirow mirow-cat" data-i="${i}">
+    <select data-k="catId" title="Catálogo">${catOptionsHtml(x.catId)}</select>
+    <input data-k="n" value="${E(x.n)}" placeholder="Material">
+    <select data-k="u">${['un','m²','m','kg','cx','pç','vb'].map(u=>`<option${x.u===u?' selected':''}>${u}</option>`).join('')}</select>
+    <input data-k="q" type="number" step="any" value="${E(x.q)}" placeholder="Qtd">
+    <input data-k="c" type="number" step="any" value="${E(x.c)}" placeholder="R$">
+    <button type="button" class="btn ghost" data-mdel="${i}">✕</button>
+  </div>`).join('');
+  mT();
+}
+
+function mT(){
+  const t = mi.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
+  const a=document.getElementById('mFormTotal'); if(a) a.textContent=R$(t);
+  const b=document.getElementById('mCurTotal'); if(b) b.textContent=R$(t);
+  const c=document.getElementById('mLines'); if(c) c.textContent=mi.filter(x=>x.n.trim()).length;
+}
+const __mItems=document.getElementById('mItems');
+function __onMiField(e){
+  const r=e.target.closest('[data-i]');
+  if(!r||!e.target.dataset.k) return;
+  const idx=+r.dataset.i;
+  const k=e.target.dataset.k;
+  mi[idx][k]=e.target.value;
+  if(k==='catId' && e.target.value){
+    const c=readCat().find(x=>x.id===e.target.value);
+    if(c){
+      mi[idx].n=c.name||'';
+      mi[idx].u=c.un||'un';
+      mi[idx].c=c.cost||'';
+      mi[idx].catId=c.id;
+      rMI();
+      return;
+    }
+  }
+  mT();
+}
+if(__mItems){
+  __mItems.addEventListener('input', __onMiField);
+  __mItems.addEventListener('change', __onMiField);
+}
+if(__mItems) __mItems.addEventListener('click',e=>{
+  if(e.target.dataset.mdel!==undefined){ mi.splice(+e.target.dataset.mdel,1); rMI(); }
+});
+function onRecipeOS(){
+  const id=document.getElementById('mOS').value;
+  const o=readOS().find(x=>x.id===id);
+  document.getElementById('mClientName').value = o ? (o.clientName||'') : '';
+  if(o && !document.getElementById('mRecipeName').value){
+    document.getElementById('mRecipeName').value = 'Materiais — '+(o.title||o.number||'');
+  }
+}
+function resetRecipe(){
+  const f=document.getElementById('mForm'); if(f) f.reset();
+  document.getElementById('mId').value='';
+  document.getElementById('recipeTitle').textContent='Nova receita de materiais';
+  document.getElementById('mClientName').value='';
+  mi=[]; addMI(); addMI();
+  document.getElementById('mOS').innerHTML = osOptsRecipe();
+  mT();
+  showView('materiais');
+}
+function osOptsRecipe(){
+  return '<option value="">Selecione a OS do cliente</option>'+readOS().map(o=>
+    `<option value="${E(o.id)}">${E(o.number)} — ${E(o.clientName)} — ${E(o.title||'')}</option>`
+  ).join('');
+}
+function saveRecipe(ev){
+  ev.preventDefault();
+  const osId=document.getElementById('mOS').value;
+  const os=readOS().find(x=>x.id===osId);
+  if(!os){ toast('Selecione uma OS cadastrada.'); return; }
+  const items=mi.filter(x=>x.n && String(x.n).trim());
+  if(!items.length){ toast('Adicione ao menos um material.'); return; }
+  const id=document.getElementById('mId').value;
+  const total=items.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
+  const rec={
+    id: id||('rec_'+Date.now()),
+    osId: os.id,
+    osNumber: os.number,
+    clientId: os.clientId,
+    clientName: os.clientName,
+    title: safeText(document.getElementById('mRecipeName').value)||('Materiais — '+os.title),
+    status: document.getElementById('mStatus').value,
+    notes: safeText(document.getElementById('mNotes').value),
+    items: JSON.parse(JSON.stringify(items)),
+    total,
+    updatedAt: new Date().toISOString()
+  };
+  let l=readM();
+  if(id){ l=l.map(x=>x.id===id?rec:x); }
+  else { rec.createdAt=rec.updatedAt; l.unshift(rec); }
+  // support both old flat materials and new recipes: store as recipes array key
+  W('anb_v4_mat', l);
+  resetRecipe();
+  rM();
+  toast(id?'Receita atualizada.':'Receita de materiais salva.');
+  updateActivity();
+}
+function rM(){
+  // migrate: if old format (n,q,c without items), still show
+  const raw=readM();
+  const l=raw.map(x=>{
+    if(x.items) return x;
+    // old single-item records
+    return {
+      id:x.id, osId:x.os, osNumber:'', clientName:'', title:x.n,
+      status:'Rascunho', notes:'', items:[{n:x.n,u:x.u,q:x.q,c:x.c}],
+      total:(x.q||0)*(x.c||0), legacy:true
+    };
+  });
+  const os=readOS();
+  const term=(document.getElementById('mSearch')?.value||'').toLocaleLowerCase('pt-BR');
+  const filtered=l.filter(x=>{
+    const blob=[x.title,x.clientName,x.osNumber,x.status,(x.items||[]).map(i=>i.n).join(' ')].join(' ').toLocaleLowerCase('pt-BR');
+    return blob.includes(term);
+  });
+  const sel=document.getElementById('mOS');
+  if(sel && !document.getElementById('mId').value){
+    const cur=sel.value; sel.innerHTML=osOptsRecipe(); if(cur) sel.value=cur;
+  }
+  document.getElementById('mItens').textContent=l.length;
+  document.getElementById('mTotal').textContent=R$(l.reduce((s,x)=>s+(x.total||0),0));
+  const cnt=document.getElementById('mCount'); if(cnt) cnt.textContent=l.length+' receita(s)';
+  const root=document.getElementById('mList');
+  root.innerHTML=filtered.length?filtered.map(x=>{
+    const o=os.find(y=>y.id===x.osId);
+    const itens=(x.items||[]).slice(0,4).map(i=>`${E(i.q)} ${E(i.u)} ${E(i.n)}`).join(' · ');
+    const more=(x.items||[]).length>4?` +${x.items.length-4}`:'';
+    return `<article class="client-item" data-rid="${E(x.id)}">
+      <div class="client-item-top">
+        <strong>${E(x.title||'Receita')}</strong>
+        <span class="client-type">${R$(x.total||0)}</span>
+      </div>
+      <div class="client-meta">
+        <span>${E(x.osNumber|| (o?o.number:''))}</span>
+        <span>${E(x.clientName|| (o?o.clientName:''))}</span>
+        <span>${E(x.status||'')}</span>
+      </div>
+      <div class="client-item-details">${itens}${more}</div>
+      <div class="client-actions">
+        <button type="button" data-re="${E(x.id)}">Editar</button>
+        <button type="button" class="danger" data-rd="${E(x.id)}">Excluir</button>
+      </div>
+    </article>`;
+  }).join(''):'<div class="client-empty">Nenhuma receita de materiais ainda. Selecione uma OS e monte a lista.</div>';
+}
+const __mList=document.getElementById('mList'); if(__mList) __mList.addEventListener('click',e=>{
+  const id=e.target.dataset.rd||e.target.dataset.re;
+  if(!id) return;
+  if(e.target.dataset.rd){
+    if(!ask('Excluir esta receita de materiais?')) return;
+    W('anb_v4_mat', readM().filter(x=>x.id!==id));
+    rM(); toast('Receita excluída.'); return;
+  }
+  if(e.target.dataset.re){
+    const x=readM().find(y=>y.id===id);
+    if(!x) return;
+    // normalize
+    const rec=x.items?x:{id:x.id,osId:x.os,title:x.n,status:'Rascunho',notes:'',items:[{n:x.n,u:x.u,q:x.q,c:x.c}],total:(x.q||0)*(x.c||0)};
+    document.getElementById('mId').value=rec.id;
+    document.getElementById('mOS').innerHTML=osOptsRecipe();
+    document.getElementById('mOS').value=rec.osId||'';
+    onRecipeOS();
+    document.getElementById('mRecipeName').value=rec.title||'';
+    document.getElementById('mStatus').value=rec.status||'Rascunho';
+    document.getElementById('mNotes').value=rec.notes||'';
+    mi=JSON.parse(JSON.stringify(rec.items||[]));
+    if(!mi.length) addMI();
+    rMI();
+    document.getElementById('recipeTitle').textContent='Editar receita';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+
+function fromQ(){
+  const o=readQ().find(x=>x.id===document.getElementById('fQuote').value);
+  if(o){document.getElementById('fDesc').value='Orçamento '+o.num;document.getElementById('fVal').value=o.total;document.getElementById('fType').value='Receita'}
+}
+function saveF(ev){
+  ev.preventDefault();
+  const g=i=>document.getElementById(i).value,l=readF();
+  l.unshift({id:'f_'+Date.now(),t:g('fType'),s:g('fStat'),d:g('fDesc'),v:+g('fVal'),dt:g('fDate')});
+  W('anb_v4_fin',l);document.getElementById('fForm').reset();rF();toast('Lançamento salvo.');
+}
+function rF(){
+  const l=readF().sort((a,b)=>b.dt.localeCompare(a.dt));
+  const sm=(t,s)=>l.filter(x=>x.t===t&&x.s===s).reduce((a,x)=>a+x.v,0);
+  const rec=sm('Receita','Pago'),des=sm('Despesa','Pago');
+  document.getElementById('fQuote').innerHTML='<option value="">Sem vínculo</option>'+readQ().map(o=>`<option value="${o.id}">${E(o.num)} — ${R$(o.total)}</option>`).join('');
+  const s=(i,v)=>document.getElementById(i).textContent=R$(v);
+  s('fRec',rec);s('fDes',des);s('fSal',rec-des);s('fAre',sm('Receita','Pendente'));
+  document.getElementById('fList').innerHTML=l.length?l.map(x=>`
+    <article class="client-item">
+      <div class="client-item-top"><strong>${E(x.d)}</strong><span class="client-type" style="color:${x.t==='Receita'?'#12c99a':'#f16d7a'}">${x.t==='Receita'?'+':'−'} ${R$(x.v)}</span></div>
+      <div class="client-meta"><span>${D(x.dt)}</span><span>${x.s}</span></div>
+      <div class="client-actions"><button data-t="${x.id}">${x.s==='Pago'?'Marcar pendente':'Marcar pago'}</button><button class="danger" data-f="${x.id}">Excluir</button></div>
+    </article>`).join(''):'<div class="client-empty">Nenhum lançamento.</div>';
+}
+document.getElementById('fList').addEventListener('click',e=>{
+  const l=readF(),t=e.target.dataset.t,f=e.target.dataset.f;
+  if(t){const x=l.find(y=>y.id===t);x.s=x.s==='Pago'?'Pendente':'Pago';W('anb_v4_fin',l);rF()}
+  if(f&&ask('Excluir lançamento?')){W('anb_v4_fin',l.filter(x=>x.id!==f));rF()}
+});
+function bars(id,rows){
+  const m=Math.max(1,...rows.map(r=>r[1]));
+  document.getElementById(id).innerHTML=rows.length?rows.map(r=>`<div class="barrow"><span>${E(r[0])}</span><div class="track"><div class="fill" style="width:${r[1]/m*100}%${r[2]?';background:'+r[2]:''}"></div></div><b style="width:auto">${R$(r[1])}</b></div>`).join(''):'<div class="empty">Sem dados ainda.</div>';
+}
+function rRel(){
+  const q=readQ(),ap=q.filter(x=>x.status==='Aprovado');
+  const s=(i,v)=>document.getElementById(i).textContent=v;
+  s('rOrc',q.length);s('rApr',ap.length);s('rTax',q.length?Math.round(ap.length/q.length*100)+'%':'0%');
+  s('rVal',R$(ap.reduce((a,x)=>a+x.total,0)));
+  const sv={};ap.forEach(x=>sv[x.svc]=(sv[x.svc]||0)+x.total);
+  bars('rSvc',Object.entries(sv));
+  const ms={};
+  readF().filter(x=>x.s==='Pago').forEach(x=>{const k=x.dt.slice(0,7);ms[k]=ms[k]||[0,0];ms[k][x.t==='Receita'?0:1]+=x.v});
+  const rows=[];
+  Object.keys(ms).sort().forEach(k=>{
+    const n=k.split('-').reverse().join('/');
+    rows.push([n+' receita',ms[k][0]],[n+' despesa',ms[k][1],'#f16d7a']);
+  });
+  bars('rMes',rows);
+}
+const SV=[['Forro','forro|gesso|rebaixo'],['Divisória','divis|parede'],['Steel Frame','steel|estrutura met'],['Drywall','drywall|placa'],['Isolamento acústico / térmico','isola|acústic|acustic|térmic|termic|ruído']];
+const nz=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function saveA(ev){
+  ev.preventDefault();
+  const g=i=>document.getElementById(i).value.trim(),m=nz(g('aMsg')),f=SV.find(x=>new RegExp(nz(x[1])).test(m));
+  const reg=(lsGet('anb_v4_region')||g('aReg')).split(',').map(nz),ok=reg.includes(nz(g('aCity')));
+  const l=readA();
+  l.unshift({id:'l_'+Date.now(),n:g('aName'),p:g('aPhone'),c:g('aCity'),m:g('aMsg'),svc:f?f[0]:'Não identificado',ok});
+  W('anb_v4_leads',l);
+  document.getElementById('aForm').reset();
+  document.getElementById('aCity').value='Sorocaba';
+  rA();toast('Solicitação registrada.');
+}
+function rA(){
+  const l=readA();
+  const i=document.getElementById('aReg');
+  if(i&&!i.value)i.value=lsGet('anb_v4_region')||'Sorocaba, Votorantim, Mairinque, São Roque, Alumínio, Araçoiaba da Serra, Salto de Pirapora, Iperó, Itu';
+  const ph=(getPrefs().companyPhone||'').replace(/\D/g,'');
+  document.getElementById('aList').innerHTML=l.length?l.map(x=>{
+    const t=encodeURIComponent(`Nova solicitação: ${x.n} (${x.p}) — ${x.svc} em ${x.c}. "${x.m}"`);
+    return `<article class="client-item">
+      <div class="client-item-top"><strong>${E(x.n)}</strong><span class="client-type" style="color:${x.ok?'#12c99a':'#f5a623'}">${x.ok?'Dentro da região':'Fora da região'}</span></div>
+      <div class="client-meta"><span>${E(x.svc)}</span><span>${E(x.p)}</span><span>${E(x.c)}</span></div>
+      <small class="muted">${E(x.m)}</small>
+      <small class="muted">Resposta sugerida: “Olá, ${E(x.n)}! Recebemos seu pedido (${E(x.svc)}). Um responsável técnico entrará em contato para avaliar e enviar o orçamento.”</small>
+      <div class="client-actions">
+        ${ph?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/55${ph}?text=${t}">Encaminhar ao responsável</a>`:''}
+        <button data-ac="${x.id}">Cadastrar cliente</button>
+        <button class="danger" data-ad="${x.id}">Excluir</button>
+      </div>
+    </article>`;
+  }).join(''):'<div class="client-empty">Nenhuma solicitação.</div>';
+}
+document.getElementById('aList').addEventListener('click',e=>{
+  const l=readA(),ac=e.target.dataset.ac,ad=e.target.dataset.ad;
+  if(ac){
+    const x=l.find(y=>y.id===ac),cs=readClients();
+    cs.unshift({id:'cli_'+Date.now(),name:x.n,kind:'Pessoa física',phone:x.p,city:x.c,notes:x.m,document:'',email:'',neighborhood:'',address:'',createdAt:new Date().toISOString()});
+    writeClients(cs);renderClients();updateClientDashboard();toast('Cliente cadastrado.');
+  }
+  if(ad&&ask('Excluir solicitação?')){W('anb_v4_leads',l.filter(x=>x.id!==ad));rA()}
+});
+function allR(){rM();rF();rRel();rA();updateActivity()}
+
+/* ===== Photos (local only) ===== */
+let PL={};try{PL=JSON.parse(localStorage.getItem('anb_ph_local')||'{}')}catch(e){}
+let curOS=null;
+function openPh(id){
+  curOS=id;
+  const m=document.getElementById('phBox');
+  m.classList.add('on');
+  rPh();
+}
+function shrink(f){
+  return new Promise((res,rej)=>{
+    const im=new Image(),fr=new FileReader();
+    fr.onerror=rej;fr.onload=()=>{im.src=fr.result};
+    im.onload=()=>{
+      let w=900,q=.62,out;
+      for(let i=0;i<4;i++){
+        const s=Math.min(1,w/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+        cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        out=cv.toDataURL('image/jpeg',q);
+        if(out.length<200000)break;w-=150;q-=.08;
+      }
+      out.length<240000?res(out):rej(new Error('foto grande demais'));
+    };
+    im.onerror=rej;fr.readAsDataURL(f);
+  });
+}
+async function addPh(inp){
+  const k=document.getElementById('phKind').value;let n=0;
+  for(const f of inp.files){
+    try{
+      const d=await shrink(f),id='p_'+Date.now()+'_'+n,r={os:curOS,k,d,at:new Date().toISOString().slice(0,10)};
+      PL[id]=r;localStorage.setItem('anb_ph_local',JSON.stringify(PL));rPh();n++;
+    }catch(e){toast('Falha ao salvar foto: '+((e&&e.message)||'tamanho ou permissão'))}
+  }
+  inp.value='';if(n)toast(n+' foto(s) salva(s).');
+}
+function rPh(){
+  const b=document.getElementById('phBody');if(!b||!curOS)return;
+  const o=readOS().find(x=>x.id===curOS);
+  document.getElementById('phSt').textContent='Fotos salvas só neste aparelho';
+  document.getElementById('phTitle').textContent='Fotos — '+(o?o.number+' '+o.title:'');
+  b.innerHTML=['Antes','Durante','Depois'].map(k=>{
+    const l=Object.entries(PL).filter(([id,p])=>p.os===curOS&&p.k===k).sort();
+    return '<h3>'+k+' ('+l.length+')</h3><div class="phgrid">'+(l.map(([id,p])=>'<figure><img src="'+p.d+'" alt="'+k+'" data-big><figcaption>'+p.at+' <button data-del="'+id+'">✕</button></figcaption></figure>').join('')||'<small class="muted">Nenhuma foto.</small>')+'</div>';
+  }).join('');
+}
+document.getElementById('phBody').addEventListener('click',e=>{
+  if(e.target.hasAttribute('data-big'))e.target.classList.toggle('big');
+  const id=e.target.dataset.del;
+  if(id&&ask('Excluir foto?')){delete PL[id];try{localStorage.setItem('anb_ph_local',JSON.stringify(PL))}catch(x){}rPh()}
+});
+
+
+/* ===== PIN / Lock ===== */
+let __unlocked = false;
+const PIN_KEY = 'anb_v5_pin';
+
+async function sha256(text){
+  const data = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function getPinRecord(){
+  try{ return JSON.parse(lsGet(PIN_KEY)||'null'); }catch(e){ return null; }
+}
+function setPinRecord(rec){
+  if(rec) lsSet(PIN_KEY, JSON.stringify(rec));
+  else { try{ localStorage.removeItem(PIN_KEY); }catch(e){} lsSet(PIN_KEY, ''); }
+}
+
+async function hashPin(pin, salt){
+  return sha256(salt + '|' + pin);
+}
+
+function isPinValidFormat(pin){
+  return /^[0-9]{4,8}$/.test(pin);
+}
+
+function showLockScreen(mode){
+  // mode: 'unlock' | 'setup'
+  const scr = document.getElementById('lockScreen');
+  if(!scr) return;
+  scr.classList.remove('hidden');
+  const title = document.getElementById('lockTitle');
+  const sub = document.getElementById('lockSubtitle');
+  const hint = document.getElementById('lockHint');
+  const alt = document.getElementById('lockAltBtn');
+  const btn = document.getElementById('lockBtn');
+  const pin = document.getElementById('lockPin');
+  const err = document.getElementById('lockErr');
+  const logo = document.getElementById('lockLogo');
+  const brand = document.getElementById('brandLogo');
+  if(logo && brand) logo.src = brand.src || window.__defaultLogo || '';
+  err.textContent = '';
+  pin.value = '';
+  scr.dataset.mode = mode;
+  if(mode === 'setup'){
+    title.textContent = 'Criar PIN de acesso';
+    sub.textContent = 'Defina um PIN de 4 a 8 dígitos para proteger o sistema';
+    hint.textContent = 'Anote o PIN. Não há recuperação automática.';
+    btn.textContent = 'Criar PIN';
+    alt.style.display = 'none';
+  } else {
+    title.textContent = 'ANB PLAN';
+    sub.textContent = 'Digite o PIN para entrar';
+    hint.textContent = 'Os dados permanecem neste aparelho.';
+    btn.textContent = 'Entrar';
+    alt.style.display = 'none';
+  }
+  setTimeout(()=>pin.focus(), 100);
+}
+
+function hideLockScreen(){
+  const scr = document.getElementById('lockScreen');
+  if(scr) scr.classList.add('hidden');
+  __unlocked = true;
+  updatePinStatus();
+}
+
+async function submitLock(){
+  const scr = document.getElementById('lockScreen');
+  const mode = scr.dataset.mode || 'unlock';
+  const pin = (document.getElementById('lockPin').value||'').trim();
+  const err = document.getElementById('lockErr');
+  err.textContent = '';
+  if(!isPinValidFormat(pin)){
+    err.textContent = 'Use de 4 a 8 números.';
+    return;
+  }
+  if(mode === 'setup'){
+    // two-step: first entry stores temp, second confirms
+    if(!scr.dataset.tempPin){
+      scr.dataset.tempPin = pin;
+      document.getElementById('lockPin').value = '';
+      document.getElementById('lockSubtitle').textContent = 'Digite o mesmo PIN novamente para confirmar';
+      document.getElementById('lockBtn').textContent = 'Confirmar PIN';
+      err.textContent = '';
+      return;
+    }
+    if(scr.dataset.tempPin !== pin){
+      err.textContent = 'Os PINs não coincidem. Tente de novo.';
+      delete scr.dataset.tempPin;
+      document.getElementById('lockSubtitle').textContent = 'Defina um PIN de 4 a 8 dígitos para proteger o sistema';
+      document.getElementById('lockBtn').textContent = 'Criar PIN';
+      document.getElementById('lockPin').value = '';
+      return;
+    }
+    const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+    const hash = await hashPin(pin, salt);
+    setPinRecord({ hash, salt, createdAt: new Date().toISOString() });
+    delete scr.dataset.tempPin;
+    toast('PIN criado com sucesso.');
+    hideLockScreen();
+    return;
+  }
+  // unlock
+  const rec = getPinRecord();
+  if(!rec || !rec.hash || !rec.salt){
+    hideLockScreen();
+    return;
+  }
+  const hash = await hashPin(pin, rec.salt);
+  if(hash !== rec.hash){
+    err.textContent = 'PIN incorreto.';
+    document.getElementById('lockPin').value = '';
+    return;
+  }
+  hideLockScreen();
+}
+
+function lockAltAction(){ /* reserved */ }
+
+async function setPinFromSettings(){
+  const neu = (document.getElementById('pinNew').value||'').trim();
+  const conf = (document.getElementById('pinConfirm').value||'').trim();
+  const cur = (document.getElementById('pinCurrent').value||'').trim();
+  const rec = getPinRecord();
+  if(!isPinValidFormat(neu)){ toast('Novo PIN: use 4 a 8 números.'); return; }
+  if(neu !== conf){ toast('Confirmação do PIN não confere.'); return; }
+  if(rec && rec.hash){
+    if(!isPinValidFormat(cur)){ toast('Informe o PIN atual.'); return; }
+    const h = await hashPin(cur, rec.salt);
+    if(h !== rec.hash){ toast('PIN atual incorreto.'); return; }
+  }
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const hash = await hashPin(neu, salt);
+  setPinRecord({ hash, salt, createdAt: (rec&&rec.createdAt)||new Date().toISOString(), updatedAt: new Date().toISOString() });
+  ['pinNew','pinConfirm','pinCurrent'].forEach(id=>{ const e=document.getElementById(id); if(e)e.value=''; });
+  toast(rec ? 'PIN alterado.' : 'PIN definido.');
+  updatePinStatus();
+}
+
+async function removePinFromSettings(){
+  const rec = getPinRecord();
+  if(!rec || !rec.hash){ toast('Não há PIN configurado.'); return; }
+  const cur = (document.getElementById('pinCurrent').value||'').trim();
+  if(!isPinValidFormat(cur)){ toast('Informe o PIN atual para remover.'); return; }
+  const h = await hashPin(cur, rec.salt);
+  if(h !== rec.hash){ toast('PIN atual incorreto.'); return; }
+  if(!ask('Remover o PIN de acesso? O sistema ficará sem bloqueio.')) return;
+  setPinRecord(null);
+  ['pinNew','pinConfirm','pinCurrent'].forEach(id=>{ const e=document.getElementById(id); if(e)e.value=''; });
+  toast('PIN removido.');
+  updatePinStatus();
+}
+
+function lockNow(){
+  const rec = getPinRecord();
+  if(!rec || !rec.hash){ toast('Defina um PIN antes de bloquear.'); return; }
+  __unlocked = false;
+  showLockScreen('unlock');
+}
+
+function updatePinStatus(){
+  const el = document.getElementById('pinStatus');
+  if(!el) return;
+  const rec = getPinRecord();
+  el.textContent = (rec && rec.hash)
+    ? 'Status: PIN ativo' + (rec.updatedAt ? ' (alterado em '+ new Date(rec.updatedAt).toLocaleDateString('pt-BR') +')' : '')
+    : 'Status: nenhum PIN configurado';
+}
+
+function gateApp(){
+  const rec = getPinRecord();
+  if(!rec || !rec.hash){
+    // optional: force setup on first run — here we only lock if PIN exists
+    // User asked for PIN; show setup once if never configured? 
+    // Better: only lock when PIN exists. User sets PIN in settings.
+    __unlocked = true;
+    hideLockScreen();
+    updatePinStatus();
+    return;
+  }
+  if(__unlocked){
+    hideLockScreen();
+    return;
+  }
+  showLockScreen('unlock');
+}
+
+// Enter key on lock input
+document.addEventListener('DOMContentLoaded', ()=>{
+  const pin = document.getElementById('lockPin');
+  if(pin) pin.addEventListener('keydown', e=>{ if(e.key==='Enter') submitLock(); });
+});
+
+
+
+/* ===== PWA install prompt ===== */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const ban = document.getElementById('installBanner');
+  if (ban && !window.matchMedia('(display-mode: standalone)').matches) {
+    ban.classList.add('show');
+  }
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const ban = document.getElementById('installBanner');
+  if (ban) ban.classList.remove('show');
+  try { toast('ANB PLAN instalado neste celular.'); } catch (_) {}
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('installBtn');
+  const dis = document.getElementById('installDismiss');
+  const ban = document.getElementById('installBanner');
+  if (btn) btn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) {
+      try { toast('Use o menu do Chrome: ⋮ → Instalar app / Adicionar à tela inicial'); } catch (_) {}
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (_) {}
+    deferredInstallPrompt = null;
+    if (ban) ban.classList.remove('show');
+  });
+  if (dis) dis.addEventListener('click', () => { if (ban) ban.classList.remove('show'); });
+  if (window.matchMedia('(display-mode: standalone)').matches && ban) ban.classList.remove('show');
+});
+
+/* ===== Init ===== */
+window.__defaultLogo = document.getElementById('brandLogo') ? document.getElementById('brandLogo').src : '';
+document.getElementById('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+loadPrefs();
+renderClients();updateClientDashboard();
+refreshOSClients();renderOS();updateOSStats();
+refreshTechOS();resetTechForm();renderTechRecords();
+fillClients();addQI();addQI();rQ();rAg();
+allR();
+if(typeof addMI==='function' && !mi.length){addMI();addMI();}
+if(typeof renderCatMat==='function')renderCatMat();
+if(typeof rM==='function')rM();
+updateActivity();
+updatePinStatus();
+gateApp();
+document.getElementById('syncChip').textContent='☁ Local';
+document.getElementById('syncChip').style.color='#12c99a';
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function (e) {
+      console.log('SW register fail', e);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
