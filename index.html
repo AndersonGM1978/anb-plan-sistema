@@ -3,18 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071426">
-<title>ANB PLAN | Gestão Inteligente</title>
-
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ANB PLAN">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-
+<meta name="theme-color" content="#071426"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ANB PLAN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ANB-PLAN</title>
 <style>
 
 :root{--bg:#071426;--panel:#0b1d33;--panel2:#102641;--line:#183b5b;--blue:#168fe0;--cyan:#12c9e8;--text:#e8f4ff;--muted:#8aa7c2;--green:#12c99a;--amber:#f5a623;--red:#f16d7a;--shadow:0 16px 40px #0005}
@@ -171,24 +161,9 @@ button{cursor:pointer}
 .mirow-cat{grid-template-columns:1.1fr 1.4fr 64px 72px 80px 34px !important}
 @media(max-width:640px){.mirow-cat{grid-template-columns:1fr 1fr !important}.mirow-cat select:first-child,.mirow-cat input[data-k="n"]{grid-column:1/-1}}
 
-
-#installBanner{display:none;position:fixed;left:12px;right:12px;bottom:16px;z-index:150;
-  background:linear-gradient(145deg,#102641,#0b1c31);border:1px solid #183b5b;border-radius:14px;
-  padding:14px 16px;box-shadow:0 12px 40px #0008;align-items:center;gap:12px;flex-wrap:wrap}
-#installBanner.show{display:flex}
-#installBanner p{margin:0;flex:1;font-size:13px;color:#c6d9ea}
-#installBanner strong{display:block;color:#e8f4ff;margin-bottom:2px}
-
 </style>
 </head>
 <body>
-
-<div id="installBanner">
-  <p><strong>Instalar ANB PLAN</strong>Adicione à tela inicial para usar como aplicativo.</p>
-  <button class="btn primary" type="button" id="installBtn">Instalar</button>
-  <button class="btn ghost" type="button" id="installDismiss">Agora não</button>
-</div>
-
 
 <div id="lockScreen" class="hidden">
   <div class="lock-box">
@@ -535,6 +510,23 @@ Suspensa</textarea>
 
     <!-- ORÇAMENTOS -->
     <section class="view" id="view-orcamentos">
+      <div class="actions" id="qtabs" style="margin:0 0 14px"><button class="btn primary" id="tabQ" onclick="qTab('q')">Orçamentos</button><button class="btn ghost" id="tabE" onclick="qTab('e')">Esboço de Orçamento</button></div>
+      <div id="esbox" style="display:none">
+        <div class="heading"><div><h1>Esboço de Orçamento</h1><p>Estimativa rápida de materiais e valor a partir da metragem.</p></div></div>
+        <div class="panel"><div class="fieldgrid">
+          <div class="field"><label>Serviço</label><select id="esSvc"><option value="parede">Parede / divisória drywall simples</option><option value="dupla">Parede drywall dupla</option><option value="forro">Forro de gesso drywall plano</option></select></div>
+          <div class="field"><label>Área (m²)</label><input id="esArea" type="number" step="any" placeholder="Ex.: 25"></div>
+          <div class="field"><label>Mão de obra (R$/m²)</label><input id="esMo" type="number" step="any" placeholder="Ex.: 45"></div>
+          <div class="field"><label>Margem (%)</label><input id="esMg" type="number" step="any" value="20"></div>
+          <div class="field full"><label>Cliente (opcional)</label><select id="esCli"></select></div>
+        </div>
+        <div class="actions"><button class="btn primary" onclick="esGerar()">Gerar esboço</button></div>
+        <div class="notice">Os índices por m² são valores de referência e podem ser editados linha a linha. Confirme com o projeto antes de fechar o orçamento.</div></div>
+        <div class="panel" style="margin-top:16px" id="esRes" hidden><h2>Materiais estimados</h2><div id="esLinhas"></div>
+          <div style="margin-top:14px;display:grid;gap:4px;text-align:right"><span>Materiais: <b id="esTm">R$ 0,00</b></span><span>Mão de obra: <b id="esTl">R$ 0,00</b></span><span>Margem: <b id="esTg">R$ 0,00</b></span><span style="font-size:18px">Total estimado: <b id="esTot">R$ 0,00</b></span></div>
+          <div class="actions"><button class="btn primary" onclick="esConv()">Converter em orçamento</button></div></div>
+      </div>
+      
       <div class="heading">
         <div><h1>Orçamentos</h1><p>Propostas com itens, valores e PDF.</p></div>
         <button class="btn primary" onclick="resetQ()">＋ Novo orçamento</button>
@@ -696,7 +688,7 @@ Suspensa</textarea>
   </div>
   <div class="stats">
     <article class="stat"><div class="label">Materiais no catálogo</div><div class="value" id="catCountStat">0</div></article>
-    <article class="stat"><div class="label">Com custo informado</div><div class="value" id="catWithCost">0</div></article>
+    <article class="stat"><div class="label">Com custo informado</div><div class="value" id="catWithCost">0</div></article></div><article class="panel" style="margin-bottom:16px"><h2>Base técnica e planilha</h2><p class="muted">Carregue a lista de materiais de Drywall, Steel Frame e relacionados (sem preços) e atualize os valores por planilha CSV.</p><div class="actions"><button class="btn primary" type="button" onclick="loadBase()">📦 Carregar base técnica</button><button class="btn ghost" type="button" onclick="csvExport()">⬇ Exportar CSV</button><button class="btn ghost" type="button" onclick="csvImport()">⬆ Importar CSV</button></div><div class="field full" style="margin-top:12px"><label>Planilha — cole aqui para importar (nome;un;custo;categoria;fornecedor)</label><textarea id="csvBox" rows="5" placeholder="Placa drywall ST 12,5 mm (1,20x2,40 m);m²;32,50;Drywall;Fornecedor X"></textarea></div></article><div>
   </div>
   <div class="client-layout">
     <article class="panel client-form-panel">
@@ -809,6 +801,9 @@ Suspensa</textarea>
           <div id="mList" class="client-list"></div>
         </article>
       </div>
+      <div class="panel" style="margin-top:16px"><h2>Importação rápida de catálogo</h2><p class="muted">Cole uma linha por item ou escolha um arquivo CSV. Formato: <b>nome ; unidade ; preço ; categoria ; fornecedor</b> (só o nome é obrigatório). Aceita ponto e vírgula, tabulação ou barra vertical.</p>
+        <div class="field"><textarea id="impTxt" rows="6" placeholder="Placa drywall ST 12,5 mm; pç; 38,90; Drywall; Fornecedor X&#10;Montante 48 mm; pç; 21,50; Drywall"></textarea></div>
+        <div class="actions"><input type="file" id="impFile" accept=".csv,.txt" style="max-width:260px"><button class="btn primary" onclick="impRun()">Importar</button></div><div id="impOut" class="muted" style="margin-top:10px"></div></div>
       <div class="notice">A receita fica ligada à OS e ao cliente. Use o status para acompanhar se os materiais já foram comprados.</div>
     </section>
 <section class="view" id="view-financeiro">
@@ -1179,7 +1174,7 @@ function updateActivity(){
     root.innerHTML=top.map(i=>`<div>${i.html}</div>`).join('');
   }
 }
-function exportBackup(){
+async function exportBackup(){
   const data={
     app:'ANB PLAN',
     version:'5.1-local',
@@ -1194,10 +1189,12 @@ function exportBackup(){
     finance:readF(),
     leads:readA()
   };
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const json=JSON.stringify(data,null,2),name='ANB_PLAN_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(dl){dl.save({filename:name,data:json}).then(()=>toast('Backup exportado.')).catch(()=>toast('Backup não foi salvo.'));return}
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='ANB_PLAN_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.download=name;
   a.click();
   URL.revokeObjectURL(a.href);
   toast('Backup exportado.');
@@ -1522,7 +1519,7 @@ let qi=[];
 function addQI(d,u,q,p){qi.push({d:d||'',u:u||'m²',q:q||'',p:p||''});rQI()}
 function rQI(){
   const el=document.getElementById('qItems');
-  el.innerHTML=qi.map((x,i)=>`<div class="irow" data-i="${i}"><input data-k="d" value="${E(x.d)}" placeholder="Descrição"><select data-k="u">${['m²','m','un','vb','hs'].map(u=>`<option${x.u===u?' selected':''}>${u}</option>`).join('')}</select><input data-k="q" type="number" step="any" value="${E(x.q)}" placeholder="Qtd"><input data-k="p" type="number" step="any" value="${E(x.p)}" placeholder="R$"><button type="button" class="btn ghost" data-del="${i}">✕</button></div>`).join('');
+  el.innerHTML=qi.map((x,i)=>`<div class="irow" data-i="${i}"><input data-k="d" value="${E(x.d)}" placeholder="Descrição"><select data-k="u">${['m²','m','un','vb','hs'].map(u=>`<option${x.u===u?' selected':''}>${u}</option>`).join('')}</select><input data-k="q" type="number" step="any" value="${E(x.q)}" placeholder="Qtd (1)"><input data-k="p" type="number" step="any" value="${E(x.p)}" placeholder="R$"><button type="button" class="btn ghost" data-del="${i}">✕</button></div>`).join('');
   qT();
 }
 document.getElementById('qItems').addEventListener('input',e=>{
@@ -1532,7 +1529,7 @@ document.getElementById('qItems').addEventListener('input',e=>{
 document.getElementById('qItems').addEventListener('click',e=>{
   if(e.target.dataset.del!==undefined){qi.splice(+e.target.dataset.del,1);rQI()}
 });
-const tot=a=>a.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.p)||0),0);
+const qty=x=>(x.q===''||x.q==null)?1:(parseFloat(x.q)||0),tot=a=>a.reduce((s,x)=>s+qty(x)*(parseFloat(x.p)||0),0);
 function qT(){document.getElementById('qTotal').textContent=R$(tot(qi))}
 function fillClients(){
   const o='<option value="">Selecione</option>'+readClients().map(c=>`<option value="${E(c.id)}">${E(c.name)}</option>`).join('');
@@ -1620,7 +1617,7 @@ let cur=null;
 function showPDF(o){
   cur=o;
   const p=getPrefs(),c=readClients().find(x=>x.id===o.client)||{},logo=document.getElementById('brandLogo').src;
-  const rows=o.items.map(x=>`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${E(x.q)}</td><td class="r">${R$(x.p)}</td><td class="r">${R$((x.q||0)*(x.p||0))}</td></tr>`).join('');
+  const rows=o.items.map(x=>`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td><td class="r">${R$(x.p)}</td><td class="r">${R$(qty(x)*(x.p||0))}</td></tr>`).join('');
   document.getElementById('pdfPaper').innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b4f80;padding-bottom:12px">
       <img src="${logo}" style="height:80px">
@@ -1669,7 +1666,7 @@ function genOS(o,l){
     clientId:c.id,clientName:c.name,title:o.svc+' — '+o.num,service:o.svc,
     status:'Aguardando programação',responsible:'',team:'',start:'',end:'',
     address:[c.address,c.neighborhood,c.city].filter(Boolean).join(', '),
-    description:o.items.map(x=>x.q+' '+x.u+' '+x.d).join('; '),
+    description:o.items.map(x=>qty(x)+' '+x.u+' '+x.d).join('; '),
     notes:'Origem: orçamento '+o.num+' · '+R$(o.total)+' · '+o.cond+' ('+o.meth+')'+(o.notes?' · '+o.notes:''),
     createdAt:now,updatedAt:now
   };
@@ -1724,6 +1721,110 @@ function osOpts(){return '<option value="">Sem vínculo</option>'+readOS().map(o
 const CAT_KEY='anb_v4_mat_catalog';
 function readCat(){try{return JSON.parse(lsGet(CAT_KEY)||'[]')}catch(e){return []}}
 function writeCat(arr){lsSet(CAT_KEY,JSON.stringify(arr))}
+const BASE_CAT=`Drywall|Placa drywall ST 12,5 mm 1,20x1,80 m|pç
+Drywall|Placa drywall ST 12,5 mm 1,20x2,40 m|pç
+Drywall|Placa drywall ST 12,5 mm 1,20x3,00 m|pç
+Drywall|Placa drywall RU (resistente à umidade) 12,5 mm 1,20x2,40 m|pç
+Drywall|Placa drywall RF (resistente ao fogo) 12,5 mm 1,20x2,40 m|pç
+Drywall|Placa drywall RF 15 mm 1,20x2,40 m|pç
+Drywall|Placa drywall ST 9,5 mm (curvas) 1,20x2,40 m|pç
+Drywall|Placa cimentícia 8 mm 1,20x2,40 m|pç
+Drywall|Placa cimentícia 10 mm 1,20x2,40 m|pç
+Drywall|Placa cimentícia 12 mm 1,20x2,40 m|pç
+Drywall|Placa de gesso para forro 12,5 mm|pç
+Drywall|Guia 48 mm barra 3,00 m|pç
+Drywall|Guia 70 mm barra 3,00 m|pç
+Drywall|Guia 90 mm barra 3,00 m|pç
+Drywall|Montante 48 mm barra 3,00 m|pç
+Drywall|Montante 70 mm barra 3,00 m|pç
+Drywall|Montante 90 mm barra 3,00 m|pç
+Drywall|Cantoneira metálica 23x23 mm|pç
+Drywall|Perfil tabica / requadro|pç
+Drywall|Batente metálico para porta em drywall|pç
+Drywall|Kit porta para parede de drywall|un
+Drywall|Alçapão / tampa de inspeção 60x60 cm|un
+Drywall|Caixa de luz 4x2 para drywall|un
+Drywall|Reforço de madeira para fixação de peso|m
+Forros|Perfil F530 (canaleta) barra 3,00 m|pç
+Forros|Cantoneira de borda 25x25 mm|pç
+Forros|Regulador F530|un
+Forros|Pendural / tirante de arame|un
+Forros|Tirante rígido com regulagem|un
+Forros|Presilha / clip para perfil F530|un
+Forros|Forro removível de gesso 625x625 mm|m²
+Forros|Forro mineral 625x625 mm|m²
+Forros|Forro de PVC (régua)|m²
+Forros|Perfil T principal 3,125 m (forro modular)|pç
+Forros|Perfil T travessa 1,25 m|pç
+Forros|Perfil T travessa 0,625 m|pç
+Forros|Cantoneira de acabamento para forro modular|pç
+Forros|Perfil para forro de PVC (U / roda forro)|pç
+Forros|Sanca / cortineiro de gesso|m
+Forros|Spot LED de embutir|un
+Divisórias|Divisória naval (painel)|m²
+Divisórias|Divisória de MDF / painel|m²
+Divisórias|Divisória de vidro (perfil + vidro)|m²
+Divisórias|Porta para divisória|un
+Divisórias|Perfil de alumínio para divisória|m
+Steel Frame|Perfil Ue 90x40 (montante) barra 3,00 m|pç
+Steel Frame|Perfil U simples 90 mm (guia) barra 3,00 m|pç
+Steel Frame|Perfil Ue 140x40 (montante) barra 3,00 m|pç
+Steel Frame|Perfil U simples 140 mm (guia) barra 3,00 m|pç
+Steel Frame|Fita de aço para contraventamento|m
+Steel Frame|Placa OSB 11,1 mm 1,22x2,44 m|pç
+Steel Frame|Membrana hidrófuga|m²
+Steel Frame|Cantoneira de ancoragem|un
+Steel Frame|Chumbador parabolt|un
+Steel Frame|Parafuso ponta broca 4,2x13 (Steel Frame)|un
+Steel Frame|Parafuso estrutural ponta broca 4,8x19|un
+Steel Frame|Selante de poliuretano|un
+Steel Frame|Fita de vedação / banda de base|m
+Isolamento|Lã de vidro painel 50 mm|m²
+Isolamento|Lã de vidro painel 75 mm|m²
+Isolamento|Lã de vidro rolo 50 mm|m²
+Isolamento|Lã de rocha painel 50 mm|m²
+Isolamento|Lã de PET 50 mm|m²
+Isolamento|Manta aluminizada|m²
+Isolamento|Poliestireno expandido (EPS) placa|m²
+Isolamento|Banda acústica adesiva|m
+Isolamento|Selante acrílico acústico|un
+Isolamento|Manta de vedação / espuma de polietileno|m
+Acabamento|Massa para juntas (drywall) 5 kg|un
+Acabamento|Massa para juntas (drywall) 25 kg|un
+Acabamento|Massa corrida PVA 18 L|un
+Acabamento|Fita telada para juntas|un
+Acabamento|Fita de papel microperfurada|un
+Acabamento|Selador acrílico 18 L|un
+Acabamento|Gesso em pó (saco)|un
+Acabamento|Cola para gesso|un
+Acabamento|Lixa para massa grão 120|un
+Acabamento|Cantoneira PVC / perfil de acabamento|pç
+Acabamento|Perfil de arremate (cantoneira de arremate)|pç
+Acabamento|Silicone / selante acrílico para acabamento|un
+Acabamento|Espuma expansiva de poliuretano|un
+Fixação|Parafuso GN 25 (placa/perfil)|un
+Fixação|Parafuso GN 35|un
+Fixação|Parafuso GN 45|un
+Fixação|Parafuso ponta agulha 3,5x25|un
+Fixação|Parafuso PA 3,5x9,5 (perfil/perfil)|un
+Fixação|Parafuso autobrocante 4,2x13|un
+Fixação|Bucha de nylon S6|un
+Fixação|Bucha de nylon S8|un
+Fixação|Parafuso para bucha 4,5x40|un
+Fixação|Chumbador parabolt|un
+Fixação|Pino de aço (fixação com pistola)|un
+Fixação|Rebite de repuxo|un
+Outro|Disco de corte / lâmina de estilete|un
+Outro|Fita crepe|un
+Outro|Lona plástica de proteção|m²
+Outro|Mão de obra (instalação)|m²
+Outro|Frete / transporte|vb`.split('\n');
+const nzc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const CATS=['Drywall','Steel Frame','Forros','Divisórias','Isolamento','Acabamento','Fixação','Outro'];
+function loadBase(){const cur=readCat(),have=new Set(cur.map(x=>nzc(x.name)));let n=0;BASE_CAT.forEach((l,i)=>{const [cat,name,un]=l.split('|');if(have.has(nzc(name)))return;cur.push({id:'mat_b'+Date.now()+'_'+i,name,un,cost:0,category:cat,supplier:'',notes:'Base técnica genérica — informe o custo',updatedAt:new Date().toISOString()});n++});writeCat(cur);renderCatMat();toast(n?n+' materiais adicionados.':'A base técnica já está carregada.')}
+function csvNum(s){s=String(s||'').trim().replace(/[R$\s]/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0}
+function csvImport(){const box=document.getElementById('csvBox'),lines=box.value.split(/\r?\n/).filter(l=>l.trim());if(!lines.length){toast('Cole a planilha no campo antes de importar.');return}const cur=readCat();let up=0,add=0;lines.forEach((l,i)=>{const d=l.indexOf(';')>=0?';':',',c=l.split(d).map(x=>x.trim());if(i===0&&nzc(c[0])==='nome')return;if(!c[0])return;const m=cur.find(x=>nzc(x.name)===nzc(c[0])),cost=csvNum(c[2]),cat=CATS.find(k=>nzc(k)===nzc(c[3]))||'';if(m){if(cost)m.cost=cost;if(c[4])m.supplier=c[4];if(cat)m.category=cat;if(c[1])m.un=c[1];m.updatedAt=new Date().toISOString();up++}else{cur.push({id:'mat_i'+Date.now()+'_'+i,name:c[0],un:c[1]||'un',cost:cost,category:cat||'Outro',supplier:c[4]||'',notes:'',updatedAt:new Date().toISOString()});add++}});writeCat(cur);renderCatMat();toast(up+' atualizados, '+add+' novos.')}
+async function csvExport(){const t='nome;un;custo;categoria;fornecedor\n'+readCat().map(x=>[x.name,x.un,String(x.cost||0).replace('.',','),x.category,x.supplier||''].join(';')).join('\n');document.getElementById('csvBox').value=t;try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:'catalogo_materiais.csv',data:t});toast('Planilha exportada.');return}}catch(e){}toast('Planilha pronta no campo: copie o texto.')}
 function resetCatMat(){
   const f=document.getElementById('catForm'); if(f) f.reset();
   const id=document.getElementById('catId'); if(id) id.value='';
@@ -2347,41 +2448,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
 });
 
 
-
-/* ===== PWA install prompt ===== */
-let deferredInstallPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  const ban = document.getElementById('installBanner');
-  if (ban && !window.matchMedia('(display-mode: standalone)').matches) {
-    ban.classList.add('show');
-  }
-});
-window.addEventListener('appinstalled', () => {
-  deferredInstallPrompt = null;
-  const ban = document.getElementById('installBanner');
-  if (ban) ban.classList.remove('show');
-  try { toast('ANB PLAN instalado neste celular.'); } catch (_) {}
-});
-document.addEventListener('DOMContentLoaded', () => {
-  const btn = document.getElementById('installBtn');
-  const dis = document.getElementById('installDismiss');
-  const ban = document.getElementById('installBanner');
-  if (btn) btn.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) {
-      try { toast('Use o menu do Chrome: ⋮ → Instalar app / Adicionar à tela inicial'); } catch (_) {}
-      return;
-    }
-    deferredInstallPrompt.prompt();
-    try { await deferredInstallPrompt.userChoice; } catch (_) {}
-    deferredInstallPrompt = null;
-    if (ban) ban.classList.remove('show');
-  });
-  if (dis) dis.addEventListener('click', () => { if (ban) ban.classList.remove('show'); });
-  if (window.matchMedia('(display-mode: standalone)').matches && ban) ban.classList.remove('show');
-});
-
 /* ===== Init ===== */
 window.__defaultLogo = document.getElementById('brandLogo') ? document.getElementById('brandLogo').src : '';
 document.getElementById('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
@@ -2399,17 +2465,23 @@ updatePinStatus();
 gateApp();
 document.getElementById('syncChip').textContent='☁ Local';
 document.getElementById('syncChip').style.color='#12c99a';
-</script>
 
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function (e) {
-      console.log('SW register fail', e);
-    });
-  });
-}
-</script>
+/* ícone da tela inicial (usa o logo da página) */
+(function(){try{const s=document.getElementById('brandLogo').src;[['apple-touch-icon'],['icon']].forEach(r=>{const l=document.createElement('link');l.rel=r[0];l.href=s;document.head.appendChild(l)})}catch(e){}})();
 
+/* ===== v5.2: Esboço de Orçamento + importação rápida de catálogo ===== */
+function qTab(t){const sec=document.getElementById('view-orcamentos');[...sec.children].forEach(ch=>{if(ch.id==='qtabs')return;ch.style.display=ch.id==='esbox'?(t==='e'?'block':'none'):(t==='e'?'none':'')});document.getElementById('tabQ').className='btn '+(t==='q'?'primary':'ghost');document.getElementById('tabE').className='btn '+(t==='e'?'primary':'ghost');if(t==='e'){const s=document.getElementById('esCli');s.innerHTML='<option value="">Sem cliente</option>'+readClients().map(x=>'<option value="'+E(x.id)+'">'+E(x.name)+'</option>').join('')}}
+const TPL={parede:[['Placa drywall ST 12,5 mm','pç',0.73,'placa drywall st'],['Montante 48 mm','m',1.8,'montante'],['Guia 48 mm','m',0.7,'guia'],['Parafuso GN25','un',28,'parafuso'],['Fita para junta','m',2.4,'fita'],['Massa para junta','kg',1,'massa']],dupla:[['Placa drywall ST 12,5 mm','pç',1.46,'placa drywall st'],['Montante 48 mm','m',1.8,'montante'],['Guia 48 mm','m',0.7,'guia'],['Parafuso GN25/GN35','un',56,'parafuso'],['Fita para junta','m',2.4,'fita'],['Massa para junta','kg',1.2,'massa']],forro:[['Placa drywall ST 12,5 mm','pç',0.37,'placa drywall st'],['Perfil F530','m',2.8,'f530'],['Cantoneira / perfil de acabamento','m',0.4,'cantoneira'],['Regulador / tirante','un',0.85,'regulador'],['Parafuso','un',15,'parafuso'],['Fita para junta','m',1.7,'fita'],['Massa para junta','kg',0.5,'massa']]};
+let esL=[];
+function esGerar(){const area=parseFloat(document.getElementById('esArea').value)||0;if(area<=0){toast('Informe a área em m².');return}const cat=readCat();esL=TPL[document.getElementById('esSvc').value].map(r=>{const q=(r[1]==='pç'||r[1]==='un')?Math.ceil(area*r[2]):Math.ceil(area*r[2]*10)/10;const m=cat.find(x=>nzc(x.name).indexOf(r[3])>=0&&(parseFloat(x.cost)||0)>0);return{d:r[0],u:r[1],q:q,p:m?parseFloat(m.cost):0}});esRender()}
+function esRender(){document.getElementById('esRes').hidden=false;document.getElementById('esLinhas').innerHTML=esL.map((l,i)=>'<div class="irow" data-i="'+i+'"><input value="'+E(l.d)+'" oninput="esUpd(this,\'d\')"><input value="'+E(l.u)+'" oninput="esUpd(this,\'u\')"><input type="number" step="any" value="'+l.q+'" oninput="esUpd(this,\'q\')"><input type="number" step="any" value="'+(l.p||'')+'" placeholder="R$ unit." oninput="esUpd(this,\'p\')"><span></span></div>').join('');esTot()}
+function esUpd(el,k){const i=+el.closest('[data-i]').dataset.i;esL[i][k]=(k==='d'||k==='u')?el.value:(parseFloat(el.value)||0);esTot()}
+function esVals(){const area=parseFloat(document.getElementById('esArea').value)||0,mo=(parseFloat(document.getElementById('esMo').value)||0)*area,mg=parseFloat(document.getElementById('esMg').value)||0,mat=esL.reduce((s,l)=>s+(l.q||0)*(l.p||0),0),g=(mat+mo)*mg/100;return{area,mo,mg,mat,g,tot:mat+mo+g}}
+function esTot(){const v=esVals(),s=(i,x)=>document.getElementById(i).textContent=R$(x);s('esTm',v.mat);s('esTl',v.mo);s('esTg',v.g);s('esTot',v.tot)}
+function esConv(){const v=esVals(),f=1+v.mg/100,r2=x=>Math.round(x*100)/100,items=esL.filter(l=>l.q>0).map(l=>({d:l.d,u:l.u,q:l.q,p:r2((l.p||0)*f)}));if(v.mo>0)items.push({d:'Mão de obra (instalação)',u:'m²',q:v.area,p:r2(v.mo/v.area*f)});const cli=document.getElementById('esCli').value;resetQ();qTab('q');qi=items;rQI();fillClients();if(cli)document.getElementById('qClient').value=cli;document.getElementById('qNotes').value='Orçamento gerado a partir de esboço (estimativa). Confirmar medidas no local.';toast('Esboço convertido. Revise e salve.')}
+function impNum(s){s=String(s||'').replace(/R\$|\s/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0}
+function impRun(){const lines=document.getElementById('impTxt').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Cole os itens ou escolha um arquivo.');return}const d=lines[0].indexOf('\t')>=0?'\t':lines[0].indexOf(';')>=0?';':lines[0].indexOf('|')>=0?'|':',';let rows=lines.map(l=>l.split(d).map(x=>x.trim().replace(/^"|"$/g,'')));if(['nome','material','item','produto','descricao'].indexOf(nzc(rows[0][0]))>=0)rows=rows.slice(1);const cur=readCat(),idx={};cur.forEach(x=>idx[nzc(x.name)]=x);let add=0,upd=0,bad=0;rows.forEach((r,i)=>{if(!r[0]){bad++;return}const cost=impNum(r[2]),cat=CATS.find(c=>nzc(c)===nzc(r[3]))||'Outro',e=idx[nzc(r[0])];if(e){if(cost>0)e.cost=cost;if(r[1])e.un=r[1];if(r[3])e.category=cat;if(r[4])e.supplier=r[4];upd++}else{const n={id:'mat_i'+Date.now()+'_'+i,name:r[0],un:r[1]||'un',cost:cost,category:cat,supplier:r[4]||'',notes:'Importado'};cur.push(n);idx[nzc(n.name)]=n;add++}});writeCat(cur);renderCatMat();document.getElementById('impOut').textContent=add+' novo(s), '+upd+' atualizado(s)'+(bad?', '+bad+' linha(s) ignorada(s)':'')+'.';document.getElementById('impTxt').value='';toast('Catálogo importado.')}
+document.getElementById('impFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(r.result)}catch(x){t=new TextDecoder('windows-1252').decode(r.result)}document.getElementById('impTxt').value=t;toast('Arquivo carregado. Toque em Importar.')};r.readAsArrayBuffer(f)});
+</script>
 </body>
 </html>
