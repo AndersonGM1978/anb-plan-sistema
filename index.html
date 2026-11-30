@@ -2493,10 +2493,11 @@ window.addEventListener('storage',()=>{if(dashOn())dashRefresh()});
 dashRefresh();
 </script>
 </body>
-  <!-- ============ PONTE FIREBASE ANB PLAN ============ -->
+<!-- ============ PONTE FIREBASE DEFINITIVA ANB PLAN ============ -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyA5l6yU5b6nG2f543GDIPPRpnTERwofSvU",
@@ -2510,64 +2511,53 @@ dashRefresh();
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  console.log("🔥 Firebase ANB PLAN inicializado.");
+  const auth = getAuth(app);
 
-  // 1. INTERCEPTAR SALVAMENTOS (Envia para a nuvem)
+  // ⚠️ ATENÇÃO: TROQUE PELO E-MAIL E SENHA QUE VOCÊ CRIOU NO PASSO 2
+  const emailAdmin = "SEU_EMAIL_AQUI"; 
+  const senhaAdmin = "SUA_SENHA_AQUI";
+
+  // Função para fazer login automático no Firebase
+  async function conectarFirebase() {
+    try {
+      await signInWithEmailAndPassword(auth, emailAdmin, senhaAdmin);
+      console.log("🔐 Autenticado com sucesso no Firebase!");
+      document.getElementById('status-conexao').innerText = '☁️ Conectado e Seguro (Nuvem)';
+      document.getElementById('status-conexao').style.color = '#4CAF50';
+    } catch (error) {
+      console.error("❌ Erro ao autenticar:", error.message);
+      document.getElementById('status-conexao').innerText = '⚠️ Erro de conexão com a nuvem';
+      document.getElementById('status-conexao').style.color = '#f44336';
+    }
+  }
+
+  // Inicia a conexão ao carregar a página
+  window.addEventListener('load', conectarFirebase);
+
+  // Intercepta salvamentos e envia para a nuvem (só funciona se estiver logado)
   const originalSetItem = localStorage.setItem;
   localStorage.setItem = function(chave, valor) {
-    // Só sincroniza chaves do sistema (que começam com 'anb_')
-    if (chave.startsWith('anb_')) {
+    if (chave.startsWith('anb_') && auth.currentUser) {
       try {
         const dados = JSON.parse(valor);
-        set(ref(db, chave), dados).then(() => {
-          console.log(`☁️ Sincronizado: ${chave}`);
-        }).catch(erro => console.error("Erro ao subir:", erro));
-      } catch (e) {
-        // Se não for JSON válido, sobe como texto
-        set(ref(db, chave), valor);
-      }
+        set(ref(db, chave), dados).catch(erro => console.error("Erro ao subir:", erro));
+      } catch (e) { set(ref(db, chave), valor); }
     }
-    // Salva normalmente no aparelho (para funcionar offline)
     originalSetItem.apply(this, arguments);
   };
 
-  // 2. CARREGAR DA NUVEM AO ABRIR O APP
+  // Carrega dados da nuvem ao abrir
   window.addEventListener('load', async () => {
-    console.log("🔄 Buscando dados na nuvem...");
-    const chavesSistema = [
-      'anb_clientes', 'anb_orcamentos', 'anb_obras', 'anb_os', 
-      'anb_materiais', 'anb_receitas', 'anb_financeiro', 
-      'anb_agenda', 'anb_solicitacoes', 'anb_configuracoes',
-      'anb_empresa', 'anb_servicos', 'anb_equipe'
-    ];
-
+    const chavesSistema = ['anb_clientes', 'anb_orcamentos', 'anb_obras', 'anb_os', 'anb_materiais', 'anb_receitas', 'anb_financeiro', 'anb_agenda', 'anb_solicitacoes', 'anb_configuracoes'];
     for (const chave of chavesSistema) {
       try {
         const snapshot = await get(ref(db, chave));
-        if (snapshot.exists()) {
-          const dadosNuvem = snapshot.val();
-          // Salva no localStorage do aparelho
-          originalSetItem.call(localStorage, chave, JSON.stringify(dadosNuvem));
-          console.log(`⬇️ Baixado da nuvem: ${chave}`);
-        }
-      } catch (erro) {
-        console.warn(`Falha ao baixar ${chave} (modo offline)`, erro);
-      }
+        if (snapshot.exists()) originalSetItem.call(localStorage, chave, JSON.stringify(snapshot.val()));
+      } catch (erro) { console.warn(`Falha ao baixar ${chave}`, erro); }
     }
-
-    // 3. ATUALIZAR O TEXTO DO PAINEL (Feedback Visual)
-    // Troca o aviso de "visualizador" por "conectado"
-    setTimeout(() => {
-      const textos = document.querySelectorAll('p, span, div');
-      textos.forEach(el => {
-        if (el.innerText.includes('Você está como visualizador')) {
-          el.innerText = '☁️ Sistema conectado à Nuvem (Firebase). Seus dados estão seguros e sincronizados.';
-          el.style.color = '#4CAF50'; // Verde de sucesso
-          el.style.fontWeight = 'bold';
-        }
-      });
-    }, 2000);
   });
 </script>
+<!-- Adicione este span em algum lugar visível no topo do seu Painel para ver o status: -->
+<span id="status-conexao" style="font-weight:bold; color:gray;">Conectando...</span>
 <!-- ============ FIM DA PONTE FIREBASE ============ -->
 </html>
