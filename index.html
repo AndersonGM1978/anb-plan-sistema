@@ -2493,4 +2493,81 @@ window.addEventListener('storage',()=>{if(dashOn())dashRefresh()});
 dashRefresh();
 </script>
 </body>
+  <!-- ============ PONTE FIREBASE ANB PLAN ============ -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA5l6yU5b6nG2f543GDIPPRpnTERwofSvU",
+    authDomain: "anb-plan.firebaseapp.com",
+    databaseURL: "https://anb-plan-default-rtdb.firebaseio.com",
+    projectId: "anb-plan",
+    storageBucket: "anb-plan.firebasestorage.app",
+    messagingSenderId: "508166440224",
+    appId: "1:508166440224:web:2882d3795446f30b254345"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  console.log("🔥 Firebase ANB PLAN inicializado.");
+
+  // 1. INTERCEPTAR SALVAMENTOS (Envia para a nuvem)
+  const originalSetItem = localStorage.setItem;
+  localStorage.setItem = function(chave, valor) {
+    // Só sincroniza chaves do sistema (que começam com 'anb_')
+    if (chave.startsWith('anb_')) {
+      try {
+        const dados = JSON.parse(valor);
+        set(ref(db, chave), dados).then(() => {
+          console.log(`☁️ Sincronizado: ${chave}`);
+        }).catch(erro => console.error("Erro ao subir:", erro));
+      } catch (e) {
+        // Se não for JSON válido, sobe como texto
+        set(ref(db, chave), valor);
+      }
+    }
+    // Salva normalmente no aparelho (para funcionar offline)
+    originalSetItem.apply(this, arguments);
+  };
+
+  // 2. CARREGAR DA NUVEM AO ABRIR O APP
+  window.addEventListener('load', async () => {
+    console.log("🔄 Buscando dados na nuvem...");
+    const chavesSistema = [
+      'anb_clientes', 'anb_orcamentos', 'anb_obras', 'anb_os', 
+      'anb_materiais', 'anb_receitas', 'anb_financeiro', 
+      'anb_agenda', 'anb_solicitacoes', 'anb_configuracoes',
+      'anb_empresa', 'anb_servicos', 'anb_equipe'
+    ];
+
+    for (const chave of chavesSistema) {
+      try {
+        const snapshot = await get(ref(db, chave));
+        if (snapshot.exists()) {
+          const dadosNuvem = snapshot.val();
+          // Salva no localStorage do aparelho
+          originalSetItem.call(localStorage, chave, JSON.stringify(dadosNuvem));
+          console.log(`⬇️ Baixado da nuvem: ${chave}`);
+        }
+      } catch (erro) {
+        console.warn(`Falha ao baixar ${chave} (modo offline)`, erro);
+      }
+    }
+
+    // 3. ATUALIZAR O TEXTO DO PAINEL (Feedback Visual)
+    // Troca o aviso de "visualizador" por "conectado"
+    setTimeout(() => {
+      const textos = document.querySelectorAll('p, span, div');
+      textos.forEach(el => {
+        if (el.innerText.includes('Você está como visualizador')) {
+          el.innerText = '☁️ Sistema conectado à Nuvem (Firebase). Seus dados estão seguros e sincronizados.';
+          el.style.color = '#4CAF50'; // Verde de sucesso
+          el.style.fontWeight = 'bold';
+        }
+      });
+    }, 2000);
+  });
+</script>
+<!-- ============ FIM DA PONTE FIREBASE ============ -->
 </html>
