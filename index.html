@@ -161,6 +161,7 @@ button{cursor:pointer}
 .mirow-cat{grid-template-columns:1.1fr 1.4fr 64px 72px 80px 34px !important}
 @media(max-width:640px){.mirow-cat{grid-template-columns:1fr 1fr !important}.mirow-cat select:first-child,.mirow-cat input[data-k="n"]{grid-column:1/-1}}
 
+.dk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:18px}.dkc{position:relative;overflow:hidden;padding:16px;border-radius:18px;border:1px solid #1d4a6e;background:linear-gradient(145deg,#12304f,#0b1c31);box-shadow:0 10px 30px #0006;display:grid;gap:3px;transition:transform .2s,border-color .2s}.dkc:hover{transform:translateY(-3px);border-color:var(--cyan)}.dkc i{font-style:normal;position:absolute;right:12px;top:10px;font-size:22px;opacity:.28}.dkc span{color:var(--muted);font-size:12px}.dkc b{font-size:21px;font-weight:800;white-space:nowrap}.dkc small{color:var(--cyan);font-size:11px}.dkc.g b{color:#5ff0c6}.dkc.a b{color:#ffcf6b}.dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.dw2{grid-column:span 2}.dupd{margin-left:8px;color:var(--cyan);font-size:12px}.dl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}.dl i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.dhb{display:grid;grid-template-columns:100px 1fr 28px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}rect.dbar{transform-box:fill-box;transform-origin:50% 100%;animation:dgrow .6s ease both}@keyframes dgrow{from{transform:scaleY(0)}}@media(max-width:1500px){.dk{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1050px){.dg{grid-template-columns:1fr 1fr}}@media(max-width:720px){.dk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dg{grid-template-columns:1fr}.dw2{grid-column:auto}.dkc{padding:13px}.dkc b{font-size:19px}}
 </style>
 </head>
 <body>
@@ -221,44 +222,29 @@ button{cursor:pointer}
   <main class="content">
     <!-- DASHBOARD -->
     <section class="view active" id="view-dashboard">
-      <div class="heading">
-        <div><h1>Painel de controle</h1><p>Visão geral da operação da ANB PLAN.</p></div>
-        <button class="btn primary" onclick="showView('config')">⚙ Configurar sistema</button>
-      </div>
-      <div class="stats">
-        <article class="stat"><div class="label">Orçamentos cadastrados</div><div class="value" id="sOrc">0</div><div class="hint">Acompanhe propostas</div></article>
-        <article class="stat"><div class="label">Obras em andamento</div><div class="value" id="sObras">0</div><div class="hint">Ordens de serviço</div></article>
-        <article class="stat"><div class="label">Compromissos futuros</div><div class="value" id="sAgenda">0</div><div class="hint">Visitas e reuniões</div></article>
-        <article class="stat"><div class="label">Clientes cadastrados</div><div class="value" id="sClientes">0</div><div class="hint">Relacionamento</div></article>
-      </div>
-      <div class="grid">
-        <article class="panel wide">
-          <h2>Indicadores de atividade</h2>
-          <div class="barrows">
-            <div class="barrow"><span>Orçamentos</span><div class="track"><div class="fill" id="barOrc"></div></div><b id="nOrc">0</b></div>
-            <div class="barrow"><span>Obras</span><div class="track"><div class="fill" id="barObra"></div></div><b id="nObra">0</b></div>
-            <div class="barrow"><span>Agenda</span><div class="track"><div class="fill" id="barAgenda"></div></div><b id="nAgenda">0</b></div>
-          </div>
-          <p class="footnote">Os indicadores serão preenchidos conforme os registros reais forem incluídos.</p>
-        </article>
-        <article class="panel">
-          <h2>Situação das obras</h2>
-          <div class="statuslist">
-            <div class="statusline"><span><i class="dot" style="background:#f5a623"></i>Aguardando</span><b id="stWait">0</b></div>
-            <div class="statusline"><span><i class="dot" style="background:#168fe0"></i>Em execução</span><b id="stRun">0</b></div>
-            <div class="statusline"><span><i class="dot" style="background:#12c99a"></i>Concluídas</span><b id="stDone">0</b></div>
-          </div>
-        </article>
-        <article class="panel">
-          <h2>Agenda próxima</h2>
-          <div class="empty"><b>Nenhum compromisso</b>Os próximos compromissos aparecerão aqui.</div>
-        </article>
-        <article class="panel wide">
-          <h2>Atividades recentes</h2>
-          <div class="activity" id="activity"><div><b>Sistema preparado</b>Aguardando os primeiros cadastros.</div></div>
-        </article>
-      </div>
-    </section>
+        <div class="heading"><div><h1>Painel de controle</h1><p>Visão geral da operação da ANB PLAN. <span id="dUpd" class="dupd"></span></p></div>
+        <div class="row"><button class="btn ghost" onclick="dashRefresh()">⟳ Atualizar</button><button class="btn primary" onclick="showView('config')">⚙ Configurar sistema</button></div></div>
+        <div class="dk">
+          <article class="dkc"><i>▤</i><span>Orçamentos</span><b id="sOrc">0</b><small id="kOrcHint">0 pendente(s)</small></article>
+          <article class="dkc"><i>⌂</i><span>Obras em andamento</span><b id="sObras">0</b><small>Ordens de serviço</small></article>
+          <article class="dkc g"><i>＄</i><span>Recebido no mês</span><b id="kRec">R$ 0,00</b><small>Receitas pagas</small></article>
+          <article class="dkc a"><i>⇣</i><span>A receber</span><b id="kAre">R$ 0,00</b><small>Receitas pendentes</small></article>
+          <article class="dkc"><i>▣</i><span>Compromissos futuros</span><b id="sAgenda">0</b><small>Visitas e reuniões</small></article>
+          <article class="dkc"><i>♙</i><span>Clientes</span><b id="sClientes">0</b><small>Cadastrados</small></article>
+        </div>
+        <div class="dg">
+          <article class="panel dw2"><h2>Receitas × despesas (últimos 6 meses)</h2><div id="dBar"></div></article>
+          <article class="panel"><h2>Orçamentos por status</h2><div id="dDon"></div></article>
+          <article class="panel"><h2>Situação das obras</h2>
+            <div class="barrows">
+              <div class="dhb"><span>Aguardando</span><div class="track"><div class="fill" id="bw1" style="background:#f5a623"></div></div><b id="stWait">0</b></div>
+              <div class="dhb"><span>Em execução</span><div class="track"><div class="fill" id="bw2"></div></div><b id="stRun">0</b></div>
+              <div class="dhb"><span>Concluídas</span><div class="track"><div class="fill" id="bw3" style="background:#12c99a"></div></div><b id="stDone">0</b></div>
+            </div></article>
+          <article class="panel"><h2>Agenda próxima</h2><div id="dashAgenda" class="empty"><b>Nenhum compromisso</b>Os próximos compromissos aparecerão aqui.</div></article>
+          <article class="panel"><h2>Atividades recentes</h2><div class="activity" id="activity"><div><b>Sistema preparado</b>Aguardando os primeiros cadastros.</div></div></article>
+        </div>
+      </section>
     <section class="view" id="view-config">
       <div class="heading">
         <div><h1>Configurações</h1><p>Preferências e parâmetros da empresa.</p></div>
@@ -2482,6 +2468,29 @@ function esConv(){const v=esVals(),f=1+v.mg/100,r2=x=>Math.round(x*100)/100,item
 function impNum(s){s=String(s||'').replace(/R\$|\s/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0}
 function impRun(){const lines=document.getElementById('impTxt').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Cole os itens ou escolha um arquivo.');return}const d=lines[0].indexOf('\t')>=0?'\t':lines[0].indexOf(';')>=0?';':lines[0].indexOf('|')>=0?'|':',';let rows=lines.map(l=>l.split(d).map(x=>x.trim().replace(/^"|"$/g,'')));if(['nome','material','item','produto','descricao'].indexOf(nzc(rows[0][0]))>=0)rows=rows.slice(1);const cur=readCat(),idx={};cur.forEach(x=>idx[nzc(x.name)]=x);let add=0,upd=0,bad=0;rows.forEach((r,i)=>{if(!r[0]){bad++;return}const cost=impNum(r[2]),cat=CATS.find(c=>nzc(c)===nzc(r[3]))||'Outro',e=idx[nzc(r[0])];if(e){if(cost>0)e.cost=cost;if(r[1])e.un=r[1];if(r[3])e.category=cat;if(r[4])e.supplier=r[4];upd++}else{const n={id:'mat_i'+Date.now()+'_'+i,name:r[0],un:r[1]||'un',cost:cost,category:cat,supplier:r[4]||'',notes:'Importado'};cur.push(n);idx[nzc(n.name)]=n;add++}});writeCat(cur);renderCatMat();document.getElementById('impOut').textContent=add+' novo(s), '+upd+' atualizado(s)'+(bad?', '+bad+' linha(s) ignorada(s)':'')+'.';document.getElementById('impTxt').value='';toast('Catálogo importado.')}
 document.getElementById('impFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(r.result)}catch(x){t=new TextDecoder('windows-1252').decode(r.result)}document.getElementById('impTxt').value=t;toast('Arquivo carregado. Toque em Importar.')};r.readAsArrayBuffer(f)});
+
+/* ===== v5.3: dashboard moderno com atualização automática ===== */
+function dashRefresh(){
+  const f=readF(),q=readQ(),os=readOS(),mk0=new Date().toISOString().slice(0,7),today=new Date().toISOString().slice(0,10),S=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v},R=n=>'R$ '+(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2}),sum=(t,s,m)=>f.filter(x=>x.t===t&&x.s===s&&(!m||(x.dt||'').slice(0,7)===m)).reduce((a,x)=>a+(Number(x.v)||0),0);
+  S('sOrc',q.length);S('kOrcHint',q.filter(x=>x.status==='Pendente').length+' pendente(s)');
+  const run=os.filter(x=>['Em execução','Em vistoria'].includes(x.status)).length,wait=os.filter(x=>['Aguardando programação','Programada'].includes(x.status)).length,done=os.filter(x=>x.status==='Concluída').length;
+  S('sObras',run);S('stWait',wait);S('stRun',run);S('stDone',done);
+  const mo=Math.max(1,wait,run,done);[['bw1',wait],['bw2',run],['bw3',done]].forEach(([i,v])=>{const e=document.getElementById(i);if(e)e.style.width=(v/mo*100)+'%'});
+  S('kRec',R(sum('Receita','Pago',mk0)));S('kAre',R(sum('Receita','Pendente')));
+  S('sAgenda',readAg().filter(x=>x.d>=today).length);S('sClientes',readClients().length);
+  const ms=[];for(let i=5;i>=0;i--){const d=new Date(new Date().getFullYear(),new Date().getMonth()-i,1);ms.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')})}
+  const v=ms.map(m=>({r:sum('Receita','Pago',m.k),d:sum('Despesa','Pago',m.k)})),mx=Math.max(1,...v.flatMap(x=>[x.r,x.d])),bar=document.getElementById('dBar');
+  if(bar)bar.innerHTML=v.some(x=>x.r||x.d)?'<svg viewBox="0 0 420 170" width="100%" role="img" aria-label="Receitas e despesas por mês"><line x1="8" y1="140" x2="412" y2="140" stroke="#183b5b"/>'+ms.map((m,i)=>{const x=22+i*66,hr=v[i].r/mx*115,hd=v[i].d/mx*115;return '<rect class="dbar" x="'+x+'" y="'+(140-hr)+'" width="20" height="'+hr+'" rx="4" fill="#12c99a"><title>'+m.l+' receitas: '+R(v[i].r)+'</title></rect><rect class="dbar" x="'+(x+23)+'" y="'+(140-hd)+'" width="20" height="'+hd+'" rx="4" fill="#f16d7a"><title>'+m.l+' despesas: '+R(v[i].d)+'</title></rect><text x="'+(x+21)+'" y="157" text-anchor="middle" font-size="10" fill="#8aa7c2">'+m.l+'</text>'}).join('')+'</svg><div class="dl"><span><i style="background:#12c99a"></i>Receitas pagas</span><span><i style="background:#f16d7a"></i>Despesas pagas</span></div>':'<div class="empty"><b>Sem lançamentos pagos</b>Os valores pagos dos últimos 6 meses aparecerão aqui.</div>';
+  const st=[['Pendente','#f5a623'],['Aprovado','#12c99a'],['Recusado','#f16d7a']].map(([n,c])=>({n,c,v:q.filter(x=>x.status===n).length})),tot=q.length,C=2*Math.PI*42;let off=0;const don=document.getElementById('dDon');
+  if(don)don.innerHTML=tot?'<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><svg viewBox="0 0 120 120" width="130" height="130" role="img" aria-label="Orçamentos por status"><circle cx="60" cy="60" r="42" fill="none" stroke="#18334e" stroke-width="16"/>'+st.map(s=>{const l=s.v/tot*C,o=off;off+=l;return s.v?'<circle class="dseg" cx="60" cy="60" r="42" fill="none" stroke="'+s.c+'" stroke-width="16" stroke-dasharray="'+l+' '+(C-l)+'" stroke-dashoffset="'+(-o)+'" transform="rotate(-90 60 60)"/>':''}).join('')+'<text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#e8f4ff">'+tot+'</text></svg><div class="dl" style="flex-direction:column;margin:0">'+st.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+': <b style="color:#e8f4ff">'+s.v+'</b></span>').join('')+'</div></div>':'<div class="empty"><b>Nenhum orçamento</b>Os orçamentos aparecerão aqui por status.</div>';
+  S('dUpd','· atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+}
+const dashOn=()=>document.getElementById('view-dashboard').classList.contains('active');
+const _sv2=showView;showView=function(n){_sv2(n);if(n==='dashboard')dashRefresh()};
+setInterval(()=>{if(dashOn()&&!document.hidden)dashRefresh()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dashOn())dashRefresh()});
+window.addEventListener('storage',()=>{if(dashOn())dashRefresh()});
+dashRefresh();
 </script>
 </body>
 </html>
