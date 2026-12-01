@@ -9,7 +9,7 @@
 
 :root{--bg:#071426;--panel:#0b1d33;--panel2:#102641;--line:#183b5b;--blue:#168fe0;--cyan:#12c9e8;--text:#e8f4ff;--muted:#8aa7c2;--green:#12c99a;--amber:#f5a623;--red:#f16d7a;--shadow:0 16px 40px #0005}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 80% -10%,#12385a 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#12385a 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.45 var(--ui-font,Inter,"Segoe UI",system-ui,Arial,sans-serif)}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
@@ -323,6 +323,21 @@ button{cursor:pointer}
             </div>
             <div class="notice">Os dados ficam apenas neste navegador/aparelho. Faça backup regularmente.</div>
 
+            <h2 style="margin-top:28px">Backup na nuvem</h2>
+            <p class="muted">Guarda uma cópia dos dados na sua conta Firebase. Entre uma vez; o aparelho lembra o login. A senha não fica salva no sistema.</p>
+            <div id="cloudOut">
+              <div class="fieldgrid">
+                <div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="seu@email.com"></div>
+                <div class="field"><label for="cloudPass">Senha</label><input id="cloudPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+              </div>
+              <div class="actions"><button class="btn primary" type="button" onclick="cloudLogin()">☁ Entrar na nuvem</button></div>
+            </div>
+            <div id="cloudIn" style="display:none">
+              <p class="muted" id="cloudUser" style="margin-bottom:0"></p>
+              <div class="actions"><button class="btn primary" type="button" onclick="cloudSend()">☁ Enviar backup agora</button><button class="btn ghost" type="button" onclick="cloudRestore()">⬇ Restaurar da nuvem</button><button class="btn ghost" type="button" onclick="cloudLogout()">Sair</button></div>
+            </div>
+            <p class="footnote" id="cloudInfo">Nuvem: verificando…</p>
+
             <h2 style="margin-top:28px">PIN / Senha de acesso</h2>
             <p class="muted">Protege a abertura do sistema neste aparelho. O PIN não recupera dados — anote em local seguro.</p>
             <div class="fieldgrid">
@@ -351,6 +366,20 @@ button{cursor:pointer}
             <h2>Aparência e cores</h2>
             <p class="muted">Personalize as cores principais do sistema. As alterações são aplicadas na hora e salvas neste aparelho.</p>
             <div class="fieldgrid">
+              <div class="field full">
+                <label for="uiFont">Fonte do sistema</label>
+                <select id="uiFont" onchange="setUiFont(this.value)">
+                  <option value="padrao">Padrão do aparelho (sem internet)</option>
+                  <option value="Inter">Inter — moderna e limpa</option>
+                  <option value="Roboto">Roboto — neutra</option>
+                  <option value="Poppins">Poppins — arredondada</option>
+                  <option value="Exo 2">Exo 2 — técnica</option>
+                  <option value="Rajdhani">Rajdhani — técnica e compacta</option>
+                  <option value="Open Sans">Open Sans — clássica e legível</option>
+                </select>
+                <div id="fontPreview" style="margin-top:8px;padding:12px;border:1px dashed #285174;border-radius:10px;color:#c9deee">Orçamento ANB PLAN · R$ 1.234,56 · 0123456789</div>
+                <small class="muted" style="margin:6px 0 0">As fontes são carregadas pela internet. Sem internet, o sistema usa a fonte do aparelho. O tamanho do texto não muda.</small>
+              </div>
               <div class="field">
                 <label for="colorBlue">Cor principal (azul)</label>
                 <input type="color" id="colorBlue" value="#1ec8ff" style="height:42px;padding:4px;cursor:pointer">
@@ -2491,73 +2520,41 @@ setInterval(()=>{if(dashOn()&&!document.hidden)dashRefresh()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dashOn())dashRefresh()});
 window.addEventListener('storage',()=>{if(dashOn())dashRefresh()});
 dashRefresh();
+
+/* ===== v5.4: fonte do sistema (Configurações → Aparência) ===== */
+const UI_FONTS={'Inter':'Inter:wght@400;500;600;700;800','Roboto':'Roboto:wght@400;500;700','Poppins':'Poppins:wght@400;500;600;700','Exo 2':'Exo+2:wght@400;500;600;700;800','Rajdhani':'Rajdhani:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700'};
+function applyFont(v){
+  const root=document.documentElement,def='Inter,"Segoe UI",system-ui,Arial,sans-serif';
+  if(!v||v==='padrao'||!UI_FONTS[v]){root.style.removeProperty('--ui-font');return}
+  let l=document.getElementById('uiFontLink');
+  if(!l){l=document.createElement('link');l.id='uiFontLink';l.rel='stylesheet';document.head.appendChild(l)}
+  l.href='https://fonts.googleapis.com/css2?family='+UI_FONTS[v]+'&display=swap';
+  root.style.setProperty('--ui-font','"'+v+'",'+def);
+}
+function setUiFont(v){const p=getPrefs();p.uiFont=v;persistPrefs(p);applyFont(v);toast('Fonte alterada.')}
+applyFont(getPrefs().uiFont);
+
+/* ===== v6: backup na nuvem (Firebase, sem senha no código) ===== */
+const CLOUD_CFG={apiKey:"AIzaSyA5l6yU5b6nG2f543GDIPPRpnTERwofSvU",authDomain:"anb-plan.firebaseapp.com",databaseURL:"https://anb-plan-default-rtdb.firebaseio.com",projectId:"anb-plan",storageBucket:"anb-plan.firebasestorage.app",messagingSenderId:"508166440224",appId:"1:508166440224:web:2882d3795446f30b254345"};
+let CL=null;const CL_SKIP=['anb_v5_pin'],$c=id=>document.getElementById(id);
+function cloudSet(m,err){const e=$c('cloudInfo');if(e){e.textContent=m;e.style.color=err?'#f16d7a':''}}
+async function cloudInit(){
+  if(CL)return CL;
+  const V='https://www.gstatic.com/firebasejs/10.12.2/',[A,D,U]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-database.js'),import(V+'firebase-auth.js')]);
+  const app=A.initializeApp(CLOUD_CFG),auth=U.getAuth(app),db=D.getDatabase(app);
+  CL={auth,db,ref:D.ref,get:D.get,set:D.set,signIn:U.signInWithEmailAndPassword,signOut:U.signOut};
+  U.onAuthStateChanged(auth,u=>cloudUI(u));return CL;
+}
+function cloudUI(u){$c('cloudOut').style.display=u?'none':'';$c('cloudIn').style.display=u?'':'none';if(u){$c('cloudUser').textContent='Conectado como '+u.email;cloudMeta(u)}else cloudSet('Entre com seu e-mail e senha para usar o backup na nuvem.')}
+async function cloudMeta(u){try{const s=await CL.get(CL.ref(CL.db,'backups/'+u.uid+'/meta'));cloudSet(s.exists()?'Último backup na nuvem: '+new Date(s.val().at).toLocaleString('pt-BR')+' ('+s.val().n+' itens)':'Nenhum backup enviado ainda.')}catch(e){cloudSet(cloudErr(e),true)}}
+function cloudErr(e){const m={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'Usuário não encontrado.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde um pouco.','auth/network-request-failed':'Sem conexão com a internet.'};if(e&&/dynamically imported|Failed to fetch/i.test(e.message||''))return 'Sem conexão com a internet.';return m[e&&e.code]||(e&&/permission/i.test(e.message||'')?'Sem permissão. Confira as regras do Firebase.':'Falha: '+((e&&e.message)||'erro'))}
+async function cloudLogin(){const em=$c('cloudEmail').value.trim(),pw=$c('cloudPass').value;if(!em||!pw){toast('Informe e-mail e senha.');return}try{cloudSet('Entrando…');const c=await cloudInit();await c.signIn(c.auth,em,pw);$c('cloudPass').value='';toast('Conectado à nuvem.')}catch(e){cloudSet(cloudErr(e),true)}}
+async function cloudLogout(){try{const c=await cloudInit();await c.signOut(c.auth);toast('Desconectado.')}catch(e){}}
+function cloudPayload(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('anb_')===0&&CL_SKIP.indexOf(k)<0)o[k]=localStorage.getItem(k)}return o}
+async function cloudSend(){try{const c=await cloudInit(),u=c.auth.currentUser;if(!u){toast('Entre na nuvem primeiro.');return}const o=cloudPayload(),json=JSON.stringify(o);if(json.length>8e6){toast('Dados grandes demais para enviar (acima de 8 MB).');return}cloudSet('Enviando…');const at=Date.now(),b='backups/'+u.uid,n=Object.keys(o).length;await c.set(c.ref(c.db,b+'/data'),json);await c.set(c.ref(c.db,b+'/meta'),{at,n,bytes:json.length});cloudSet('Último backup na nuvem: '+new Date(at).toLocaleString('pt-BR')+' ('+n+' itens)');toast('Backup enviado para a nuvem.')}catch(e){cloudSet(cloudErr(e),true);toast('Backup não enviado.')}}
+async function cloudRestore(){try{const c=await cloudInit(),u=c.auth.currentUser;if(!u){toast('Entre na nuvem primeiro.');return}const m=await c.get(c.ref(c.db,'backups/'+u.uid+'/meta'));if(!m.exists()){toast('Nenhum backup na nuvem.');return}if(!ask('Restaurar o backup de '+new Date(m.val().at).toLocaleString('pt-BR')+'? Os dados atuais deste aparelho serão substituídos.'))return;const s=await c.get(c.ref(c.db,'backups/'+u.uid+'/data')),o=JSON.parse(s.val());let n=0;Object.keys(o).forEach(k=>{if(k.indexOf('anb_')===0&&CL_SKIP.indexOf(k)<0&&typeof o[k]==='string'){localStorage.setItem(k,o[k]);n++}});toast('Restaurado: '+n+' itens. Recarregando…');setTimeout(()=>location.reload(),1200)}catch(e){cloudSet(cloudErr(e),true);toast('Restauração falhou.')}}
+window.addEventListener('load',()=>{cloudInit().catch(()=>cloudSet('Sem conexão: o backup na nuvem precisa de internet.',true))});
 </script>
 </body>
-<!-- ============ PONTE FIREBASE DEFINITIVA ANB PLAN ============ -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyA5l6yU5b6nG2f543GDIPPRpnTERwofSvU",
-    authDomain: "anb-plan.firebaseapp.com",
-    databaseURL: "https://anb-plan-default-rtdb.firebaseio.com",
-    projectId: "anb-plan",
-    storageBucket: "anb-plan.firebasestorage.app",
-    messagingSenderId: "508166440224",
-    appId: "1:508166440224:web:2882d3795446f30b254345"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  const auth = getAuth(app);
-
-  // ⚠️ ATENÇÃO: TROQUE PELO E-MAIL E SENHA QUE VOCÊ CRIOU NO PASSO 2
-  const emailAdmin = "ander.granado@gmail.com"; 
-  const senhaAdmin = "910157";
-
-  // Função para fazer login automático no Firebase
-  async function conectarFirebase() {
-    try {
-      await signInWithEmailAndPassword(auth, emailAdmin, senhaAdmin);
-      console.log("🔐 Autenticado com sucesso no Firebase!");
-      document.getElementById('status-conexao').innerText = '☁️ Conectado e Seguro (Nuvem)';
-      document.getElementById('status-conexao').style.color = '#4CAF50';
-    } catch (error) {
-      console.error("❌ Erro ao autenticar:", error.message);
-      document.getElementById('status-conexao').innerText = '⚠️ Erro de conexão com a nuvem';
-      document.getElementById('status-conexao').style.color = '#f44336';
-    }
-  }
-
-  // Inicia a conexão ao carregar a página
-  window.addEventListener('load', conectarFirebase);
-
-  // Intercepta salvamentos e envia para a nuvem (só funciona se estiver logado)
-  const originalSetItem = localStorage.setItem;
-  localStorage.setItem = function(chave, valor) {
-    if (chave.startsWith('anb_') && auth.currentUser) {
-      try {
-        const dados = JSON.parse(valor);
-        set(ref(db, chave), dados).catch(erro => console.error("Erro ao subir:", erro));
-      } catch (e) { set(ref(db, chave), valor); }
-    }
-    originalSetItem.apply(this, arguments);
-  };
-
-  // Carrega dados da nuvem ao abrir
-  window.addEventListener('load', async () => {
-    const chavesSistema = ['anb_clientes', 'anb_orcamentos', 'anb_obras', 'anb_os', 'anb_materiais', 'anb_receitas', 'anb_financeiro', 'anb_agenda', 'anb_solicitacoes', 'anb_configuracoes'];
-    for (const chave of chavesSistema) {
-      try {
-        const snapshot = await get(ref(db, chave));
-        if (snapshot.exists()) originalSetItem.call(localStorage, chave, JSON.stringify(snapshot.val()));
-      } catch (erro) { console.warn(`Falha ao baixar ${chave}`, erro); }
-    }
-  });
-</script>
-<!-- Adicione este span em algum lugar visível no topo do seu Painel para ver o status: -->
-<span id="status-conexao" style="font-weight:bold; color:gray;">Conectando...</span>
-<!-- ============ FIM DA PONTE FIREBASE ============ -->
 </html>
