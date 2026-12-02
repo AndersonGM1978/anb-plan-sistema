@@ -162,6 +162,7 @@ button{cursor:pointer}
 @media(max-width:640px){.mirow-cat{grid-template-columns:1fr 1fr !important}.mirow-cat select:first-child,.mirow-cat input[data-k="n"]{grid-column:1/-1}}
 
 .dk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:18px}.dkc{position:relative;overflow:hidden;padding:16px;border-radius:18px;border:1px solid #1d4a6e;background:linear-gradient(145deg,#12304f,#0b1c31);box-shadow:0 10px 30px #0006;display:grid;gap:3px;transition:transform .2s,border-color .2s}.dkc:hover{transform:translateY(-3px);border-color:var(--cyan)}.dkc i{font-style:normal;position:absolute;right:12px;top:10px;font-size:22px;opacity:.28}.dkc span{color:var(--muted);font-size:12px}.dkc b{font-size:21px;font-weight:800;white-space:nowrap}.dkc small{color:var(--cyan);font-size:11px}.dkc.g b{color:#5ff0c6}.dkc.a b{color:#ffcf6b}.dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.dw2{grid-column:span 2}.dupd{margin-left:8px;color:var(--cyan);font-size:12px}.dl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}.dl i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.dhb{display:grid;grid-template-columns:100px 1fr 28px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}rect.dbar{transform-box:fill-box;transform-origin:50% 100%;animation:dgrow .6s ease both}@keyframes dgrow{from{transform:scaleY(0)}}@media(max-width:1500px){.dk{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1050px){.dg{grid-template-columns:1fr 1fr}}@media(max-width:720px){.dk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dg{grid-template-columns:1fr}.dw2{grid-column:auto}.dkc{padding:13px}.dkc b{font-size:19px}}
+.heading h1,.panel h2,.settings-panel h2,.stat .value,.dkc b,.welcome strong,.lock-box h2,.tech-record-card h3{font-family:var(--ui-font-title,var(--ui-font,Inter,"Segoe UI",system-ui,Arial,sans-serif))}.wide-title .dkc b{font-size:16px}.wide-title .stat .value{font-size:24px}.wide-title .heading h1{font-size:21px}@media(max-width:720px){.wide-title .dkc b{font-size:14px}.wide-title .heading h1{font-size:18px}}
 </style>
 </head>
 <body>
@@ -367,18 +368,15 @@ button{cursor:pointer}
             <p class="muted">Personalize as cores principais do sistema. As alterações são aplicadas na hora e salvas neste aparelho.</p>
             <div class="fieldgrid">
               <div class="field full">
-                <label for="uiFont">Fonte do sistema</label>
-                <select id="uiFont" onchange="setUiFont(this.value)">
-                  <option value="padrao">Padrão do aparelho (sem internet)</option>
-                  <option value="Inter">Inter — moderna e limpa</option>
-                  <option value="Roboto">Roboto — neutra</option>
-                  <option value="Poppins">Poppins — arredondada</option>
-                  <option value="Exo 2">Exo 2 — técnica</option>
-                  <option value="Rajdhani">Rajdhani — técnica e compacta</option>
-                  <option value="Open Sans">Open Sans — clássica e legível</option>
-                </select>
+                <label for="uiFont">Fonte do texto (menu, botões, tabelas)</label>
+                <select id="uiFont" onchange="setUiFont(this.value)"><option value="padrao">Padrão do aparelho (sem internet)</option><optgroup label="Técnicas (estilo do logo)"><option value="Orbitron">Orbitron</option><option value="Audiowide">Audiowide</option><option value="Michroma">Michroma</option><option value="Oxanium">Oxanium</option><option value="Saira">Saira</option><option value="Chakra Petch">Chakra Petch</option><option value="Aldrich">Aldrich</option><option value="Quantico">Quantico</option><option value="Exo 2">Exo 2</option><option value="Rajdhani">Rajdhani</option></optgroup><optgroup label="Modernas"><option value="Inter">Inter</option><option value="Roboto">Roboto</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Nunito">Nunito</option><option value="DM Sans">DM Sans</option><option value="Manrope">Manrope</option><option value="Sora">Sora</option></optgroup><optgroup label="Clássicas e legíveis"><option value="Open Sans">Open Sans</option><option value="Lato">Lato</option><option value="Ubuntu">Ubuntu</option><option value="Source Sans 3">Source Sans 3</option></optgroup></select>
                 <div id="fontPreview" style="margin-top:8px;padding:12px;border:1px dashed #285174;border-radius:10px;color:#c9deee">Orçamento ANB PLAN · R$ 1.234,56 · 0123456789</div>
-                <small class="muted" style="margin:6px 0 0">As fontes são carregadas pela internet. Sem internet, o sistema usa a fonte do aparelho. O tamanho do texto não muda.</small>
+              </div>
+              <div class="field full">
+                <label for="uiFontTitle">Fonte dos títulos e números (Painel, cabeçalhos)</label>
+                <select id="uiFontTitle" onchange="setUiFontTitle(this.value)"><option value="igual">Igual ao texto</option><optgroup label="Técnicas (estilo do logo)"><option value="Orbitron">Orbitron</option><option value="Audiowide">Audiowide</option><option value="Michroma">Michroma</option><option value="Oxanium">Oxanium</option><option value="Saira">Saira</option><option value="Chakra Petch">Chakra Petch</option><option value="Aldrich">Aldrich</option><option value="Quantico">Quantico</option><option value="Exo 2">Exo 2</option><option value="Rajdhani">Rajdhani</option></optgroup><optgroup label="Modernas"><option value="Inter">Inter</option><option value="Roboto">Roboto</option><option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Nunito">Nunito</option><option value="DM Sans">DM Sans</option><option value="Manrope">Manrope</option><option value="Sora">Sora</option></optgroup><optgroup label="Clássicas e legíveis"><option value="Open Sans">Open Sans</option><option value="Lato">Lato</option><option value="Ubuntu">Ubuntu</option><option value="Source Sans 3">Source Sans 3</option></optgroup></select>
+                <div id="fontPreviewTitle" style="margin-top:8px;padding:12px;border:1px dashed #285174;border-radius:10px;color:#e8f4ff;font-size:20px;font-weight:700;font-family:var(--ui-font-title,var(--ui-font,Inter,'Segoe UI',system-ui,Arial,sans-serif))">Painel de controle · R$ 4.200,00</div>
+                <small class="muted" style="margin:6px 0 0">As fontes são carregadas pela internet. Sem internet, o sistema usa a fonte do aparelho. Fontes largas, como Orbitron, Michroma e Audiowide, ficam melhores nos títulos. O tamanho do texto não muda.</small>
               </div>
               <div class="field">
                 <label for="colorBlue">Cor principal (azul)</label>
@@ -2521,18 +2519,24 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dashOn())
 window.addEventListener('storage',()=>{if(dashOn())dashRefresh()});
 dashRefresh();
 
-/* ===== v5.4: fonte do sistema (Configurações → Aparência) ===== */
-const UI_FONTS={'Inter':'Inter:wght@400;500;600;700;800','Roboto':'Roboto:wght@400;500;700','Poppins':'Poppins:wght@400;500;600;700','Exo 2':'Exo+2:wght@400;500;600;700;800','Rajdhani':'Rajdhani:wght@400;500;600;700','Open Sans':'Open+Sans:wght@400;600;700'};
-function applyFont(v){
-  const root=document.documentElement,def='Inter,"Segoe UI",system-ui,Arial,sans-serif';
-  if(!v||v==='padrao'||!UI_FONTS[v]){root.style.removeProperty('--ui-font');return}
+/* ===== v5.5: fontes do texto e dos títulos (Configurações → Aparência) ===== */
+const UI_FONTS={'Orbitron':'Orbitron:wght@400;500;600;700;800','Audiowide':'Audiowide','Michroma':'Michroma','Oxanium':'Oxanium:wght@400;500;600;700;800','Saira':'Saira:wght@400;500;600;700;800','Chakra Petch':'Chakra+Petch:wght@400;500;600;700','Aldrich':'Aldrich','Quantico':'Quantico:wght@400;700','Exo 2':'Exo+2:wght@400;500;600;700;800','Rajdhani':'Rajdhani:wght@400;500;600;700','Inter':'Inter:wght@400;500;600;700;800','Roboto':'Roboto:wght@400;500;700','Poppins':'Poppins:wght@400;500;600;700','Montserrat':'Montserrat:wght@400;500;600;700;800','Nunito':'Nunito:wght@400;500;600;700;800','DM Sans':'DM+Sans:wght@400;500;600;700','Manrope':'Manrope:wght@400;500;600;700;800','Sora':'Sora:wght@400;500;600;700;800','Open Sans':'Open+Sans:wght@400;600;700','Lato':'Lato:wght@400;700;900','Ubuntu':'Ubuntu:wght@400;500;700','Source Sans 3':'Source+Sans+3:wght@400;600;700'};
+const UI_WIDE=['Orbitron','Michroma','Audiowide'];
+function applyFont(){
+  const p=getPrefs(),t=p.uiFont,h=p.uiFontTitle,root=document.documentElement,def='Inter,"Segoe UI",system-ui,Arial,sans-serif';
+  const ft=UI_FONTS[t]?t:null,fh=(h&&h!=='igual'&&UI_FONTS[h])?h:null;
+  if(ft)root.style.setProperty('--ui-font','"'+ft+'",'+def);else root.style.removeProperty('--ui-font');
+  if(fh)root.style.setProperty('--ui-font-title','"'+fh+'",'+def);else root.style.removeProperty('--ui-font-title');
+  root.classList.toggle('wide-title',UI_WIDE.indexOf(fh||ft)>=0);
+  const fam=[...new Set([ft,fh].filter(Boolean))].map(n=>'family='+UI_FONTS[n]).join('&');
   let l=document.getElementById('uiFontLink');
+  if(!fam){if(l)l.remove();return}
   if(!l){l=document.createElement('link');l.id='uiFontLink';l.rel='stylesheet';document.head.appendChild(l)}
-  l.href='https://fonts.googleapis.com/css2?family='+UI_FONTS[v]+'&display=swap';
-  root.style.setProperty('--ui-font','"'+v+'",'+def);
+  l.href='https://fonts.googleapis.com/css2?'+fam+'&display=swap';
 }
-function setUiFont(v){const p=getPrefs();p.uiFont=v;persistPrefs(p);applyFont(v);toast('Fonte alterada.')}
-applyFont(getPrefs().uiFont);
+function setUiFont(v){const p=getPrefs();p.uiFont=v;persistPrefs(p);applyFont();toast('Fonte do texto alterada.')}
+function setUiFontTitle(v){const p=getPrefs();p.uiFontTitle=v;persistPrefs(p);applyFont();toast('Fonte dos títulos alterada.')}
+applyFont();
 
 /* ===== v6: backup na nuvem (Firebase, sem senha no código) ===== */
 const CLOUD_CFG={apiKey:"AIzaSyA5l6yU5b6nG2f543GDIPPRpnTERwofSvU",authDomain:"anb-plan.firebaseapp.com",databaseURL:"https://anb-plan-default-rtdb.firebaseio.com",projectId:"anb-plan",storageBucket:"anb-plan.firebasestorage.app",messagingSenderId:"508166440224",appId:"1:508166440224:web:2882d3795446f30b254345"};
