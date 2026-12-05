@@ -305,6 +305,15 @@ button{cursor:pointer}
               <div class="field"><label for="orcMethod">Forma padrão</label>
                 <select id="orcMethod"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option></select>
               </div>
+              <div class="field full">
+                <label for="orcEditDateMode">Comportamento da data ao editar orçamento</label>
+                <select id="orcEditDateMode">
+                  <option value="ask">Perguntar sempre</option>
+                  <option value="keep">Manter data de criação original</option>
+                  <option value="today">Atualizar para a data da edição</option>
+                </select>
+                <small class="muted">Define o comportamento padrão para todos os orçamentos editados neste aparelho.</small>
+              </div>
             </div>
             <div class="actions"><button class="btn primary" type="button" onclick="savePrefs()">Salvar parâmetros</button></div>
           </div>
@@ -550,6 +559,14 @@ Suspensa</textarea>
           <p class="muted">Cadastre o cliente antes, na aba Clientes.</p>
           <form id="qForm" onsubmit="saveQ(event)">
             <input type="hidden" id="qId">
+            <div class="field full" id="qDateEditWrap" style="display:none;margin:10px 0 14px">
+              <label for="qDateEditOption">Data do orçamento ao salvar a edição</label>
+              <select id="qDateEditOption">
+                <option value="keep">Manter a data de criação original</option>
+                <option value="today">Atualizar para a data de hoje</option>
+              </select>
+              <small class="muted">Essa escolha altera a data exibida no orçamento. O histórico de edição também será registrado.</small>
+            </div>
             <div class="fieldgrid">
               <div class="field full"><label>Cliente *</label><select id="qClient" required></select></div>
               <div class="field"><label>Serviço</label><select id="qSvc"><option>Drywall</option><option>Steel Frame</option><option>Forros</option><option>Divisórias</option><option>Isolamento acústico / térmico</option><option>Outro</option></select></div>
@@ -1058,7 +1075,7 @@ function resetColors(){
 }
 function savePrefs(){
   let p=getPrefs();
-  ['orcPrefix','orcValidity','orcPayment','orcMethod','backupMode'].forEach(id=>{
+  ['orcPrefix','orcValidity','orcPayment','orcMethod','orcEditDateMode','backupMode'].forEach(id=>{
     const el=document.getElementById(id);if(el)p[id]=el.value;
   });
   persistPrefs(p);
@@ -1066,6 +1083,7 @@ function savePrefs(){
 }
 function loadPrefs(){
   let p=getPrefs();
+  if(!p.orcEditDateMode)p.orcEditDateMode='ask';
   Object.keys(p).forEach(id=>{
     let e=document.getElementById(id);
     if(e){
@@ -1555,6 +1573,8 @@ function resetQ(){
   document.getElementById('qForm').reset();
   document.getElementById('qId').value='';
   document.getElementById('qTitle').textContent='Novo orçamento';
+  document.getElementById('qDateEditWrap').style.display='none';
+  document.getElementById('qDateEditOption').value='keep';
   qi=[];addQI();addQI();
   fillClients();
   const p=getPrefs();
@@ -1577,6 +1597,13 @@ function saveQ(ev){
     l.unshift(o);
   }
   Object.assign(o,{client:g('qClient'),svc:g('qSvc'),val:g('qVal'),cond:g('qCond'),meth:g('qMeth'),notes:g('qNotes'),items:JSON.parse(JSON.stringify(items)),total:tot(items)});
+  if(id){
+    const editedAt=new Date().toISOString();
+    o.editedAt=editedAt;
+    const dateMode=getPrefs().orcEditDateMode||'ask';
+    const chosenMode=dateMode==='ask'?g('qDateEditOption'):dateMode;
+    if(chosenMode==='today')o.date=editedAt.slice(0,10);
+  }
   lsSet('anb_v4_quotes',JSON.stringify(l));
   resetQ();rQ();
   toast('Orçamento salvo.');
@@ -1612,6 +1639,9 @@ document.getElementById('qList').addEventListener('click',e=>{
   if(a==='del'&&ask('Excluir '+o.num+'?')){lsSet('anb_v4_quotes',JSON.stringify(l.filter(x=>x.id!==o.id)));rQ()}
   if(a==='ed'){
     document.getElementById('qId').value=o.id;
+    const dateMode=getPrefs().orcEditDateMode||'ask';
+    document.getElementById('qDateEditWrap').style.display=dateMode==='ask'?'block':'none';
+    document.getElementById('qDateEditOption').value='keep';
     fillClients();
     const s=(i,v)=>{const el=document.getElementById(i);if(el)el.value=v};
     s('qClient',o.client);s('qSvc',o.svc);s('qVal',o.val);s('qCond',o.cond);s('qMeth',o.meth);s('qNotes',o.notes||'');
