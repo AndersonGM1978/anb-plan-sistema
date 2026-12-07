@@ -166,6 +166,7 @@ button{cursor:pointer}
 .catgrp{border:1px solid var(--line);border-radius:12px;background:#0a1b30;margin-bottom:10px}.catgrp>summary{cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;list-style:none;font-weight:700}.catgrp>summary::-webkit-details-marker{display:none}.catgrp>summary:before{content:"▸";margin-right:8px;color:var(--cyan)}.catgrp[open]>summary:before{content:"▾"}.catgrp>summary span{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}.catgrp .client-list{padding:0 12px 12px}
 .mcpanel{border:1px solid var(--line);border-radius:12px;background:#0a1b30;padding:12px;margin:0 0 14px}.mcpanel[hidden]{display:none}.mcchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.mcchip{padding:6px 11px;border:1px solid var(--line);border-radius:20px;background:#102641;color:var(--text);font-size:12px}.mcchip.on{background:linear-gradient(120deg,#0877bd,#0aaed0);border-color:transparent}.mcgrp{margin-top:12px}.mcgrp h4{margin:0 0 6px;font-size:13px;color:var(--cyan)}.mcrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #18344e}.mcrow:last-child{border:0}.mcrow small{color:var(--muted);display:block;font-size:12px}
 .field[hidden]{display:none}.qdireto .irow{grid-template-columns:2fr 70px 70px 34px}.qdireto .irow input[data-k=p]{display:none}@media(max-width:640px){.qdireto .irow{grid-template-columns:1fr 1fr}}
+#navExit{color:#ffb3bd}#navExit:hover{border-color:#8a2f3f;background:linear-gradient(100deg,#4a1d2a,#2c1119);box-shadow:inset 3px 0 #f16d7a}
 </style>
 </head>
 <body>
@@ -205,6 +206,7 @@ button{cursor:pointer}
     <button data-view="relatorios"><span class="ico">▥</span>Relatórios</button>
     <button data-view="config"><span class="ico">⚙</span>Configurações</button>
   </nav>
+    <div class="nav" style="margin-top:-16px"><button type="button" id="navExit" onclick="exitApp()" title="Trancar o aplicativo"><span class="ico">⎋</span>Sair</button></div>
   <div class="sidefoot">Soluções inteligentes em construções a seco<br><br><span class="tag">Versão 5.1 · Local</span></div>
 </aside>
 
@@ -2615,6 +2617,14 @@ function mcRender(){
 }
 function mcAdd(id){const c=readCat().find(x=>x.id===id);if(!c)return;const k=mi.findIndex(x=>!String(x.n).trim()&&!x.catId),row={n:c.name||'',u:c.un||'un',q:'1',c:c.cost||'',catId:c.id};if(k>=0)mi[k]=row;else mi.push(row);rMI();toast('Adicionado: '+c.name)}
 document.getElementById('mcPanel').addEventListener('click',e=>{if(e.target.dataset.mcc!==undefined){mcCat=e.target.dataset.mcc;mcRender()}if(e.target.dataset.mca)mcAdd(e.target.dataset.mca)});
+
+/* ===== v5.8: botão Sair (tranca o app e pede o PIN) ===== */
+function exitApp(){
+  const rec=getPinRecord();
+  if(!rec||!rec.hash){toast('Defina um PIN antes de sair.');showView('config');const t=document.querySelector('[data-tab=backup]');if(t)t.click();document.getElementById('side').classList.remove('open');return}
+  document.getElementById('side').classList.remove('open');
+  lockNow();
+}
 </script>
 </body>
 
