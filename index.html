@@ -163,6 +163,9 @@ button{cursor:pointer}
 
 .dk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:18px}.dkc{position:relative;overflow:hidden;padding:16px;border-radius:18px;border:1px solid #1d4a6e;background:linear-gradient(145deg,#12304f,#0b1c31);box-shadow:0 10px 30px #0006;display:grid;gap:3px;transition:transform .2s,border-color .2s}.dkc:hover{transform:translateY(-3px);border-color:var(--cyan)}.dkc i{font-style:normal;position:absolute;right:12px;top:10px;font-size:22px;opacity:.28}.dkc span{color:var(--muted);font-size:12px}.dkc b{font-size:21px;font-weight:800;white-space:nowrap}.dkc small{color:var(--cyan);font-size:11px}.dkc.g b{color:#5ff0c6}.dkc.a b{color:#ffcf6b}.dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.dw2{grid-column:span 2}.dupd{margin-left:8px;color:var(--cyan);font-size:12px}.dl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}.dl i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.dhb{display:grid;grid-template-columns:100px 1fr 28px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}rect.dbar{transform-box:fill-box;transform-origin:50% 100%;animation:dgrow .6s ease both}@keyframes dgrow{from{transform:scaleY(0)}}@media(max-width:1500px){.dk{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1050px){.dg{grid-template-columns:1fr 1fr}}@media(max-width:720px){.dk{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dg{grid-template-columns:1fr}.dw2{grid-column:auto}.dkc{padding:13px}.dkc b{font-size:19px}}
 .heading h1,.panel h2,.settings-panel h2,.stat .value,.dkc b,.welcome strong,.lock-box h2,.tech-record-card h3{font-family:var(--ui-font-title,var(--ui-font,Inter,"Segoe UI",system-ui,Arial,sans-serif))}.wide-title .dkc b{font-size:16px}.wide-title .stat .value{font-size:24px}.wide-title .heading h1{font-size:21px}@media(max-width:720px){.wide-title .dkc b{font-size:14px}.wide-title .heading h1{font-size:18px}}
+.catgrp{border:1px solid var(--line);border-radius:12px;background:#0a1b30;margin-bottom:10px}.catgrp>summary{cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;list-style:none;font-weight:700}.catgrp>summary::-webkit-details-marker{display:none}.catgrp>summary:before{content:"▸";margin-right:8px;color:var(--cyan)}.catgrp[open]>summary:before{content:"▾"}.catgrp>summary span{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}.catgrp .client-list{padding:0 12px 12px}
+.mcpanel{border:1px solid var(--line);border-radius:12px;background:#0a1b30;padding:12px;margin:0 0 14px}.mcpanel[hidden]{display:none}.mcchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.mcchip{padding:6px 11px;border:1px solid var(--line);border-radius:20px;background:#102641;color:var(--text);font-size:12px}.mcchip.on{background:linear-gradient(120deg,#0877bd,#0aaed0);border-color:transparent}.mcgrp{margin-top:12px}.mcgrp h4{margin:0 0 6px;font-size:13px;color:var(--cyan)}.mcrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #18344e}.mcrow:last-child{border:0}.mcrow small{color:var(--muted);display:block;font-size:12px}
+.field[hidden]{display:none}.qdireto .irow{grid-template-columns:2fr 70px 70px 34px}.qdireto .irow input[data-k=p]{display:none}@media(max-width:640px){.qdireto .irow{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -305,14 +308,13 @@ button{cursor:pointer}
               <div class="field"><label for="orcMethod">Forma padrão</label>
                 <select id="orcMethod"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option></select>
               </div>
-              <div class="field full">
-                <label for="orcEditDateMode">Comportamento da data ao editar orçamento</label>
-                <select id="orcEditDateMode">
-                  <option value="ask">Perguntar sempre</option>
-                  <option value="keep">Manter data de criação original</option>
-                  <option value="today">Atualizar para a data da edição</option>
-                </select>
-                <small class="muted">Define o comportamento padrão para todos os orçamentos editados neste aparelho.</small>
+              <div class="field full"><label for="orcDateOnEdit">Data do orçamento ao editar</label>
+                <select id="orcDateOnEdit"><option value="manter">Manter a data de criação</option><option value="hoje">Atualizar para a data de hoje</option></select>
+                <small class="muted" style="margin:6px 0 0">Vale quando você edita um orçamento já salvo. A data aparece na lista e no PDF. A data de criação original fica guardada.</small>
+              </div>
+              <div class="field full"><label for="orcModo">Modo de valor do orçamento (padrão para os novos)</label>
+                <select id="orcModo"><option value="itens">Pelos itens (quantidade × valor unitário)</option><option value="direto">Valor final direto (sem valor por item)</option></select>
+                <small class="muted" style="margin:6px 0 0">No modo direto, você lista os serviços e digita só o valor final. Dentro de cada orçamento dá para trocar o modo pelo botão do formulário. Orçamentos já salvos não mudam.</small>
               </div>
             </div>
             <div class="actions"><button class="btn primary" type="button" onclick="savePrefs()">Salvar parâmetros</button></div>
@@ -559,21 +561,15 @@ Suspensa</textarea>
           <p class="muted">Cadastre o cliente antes, na aba Clientes.</p>
           <form id="qForm" onsubmit="saveQ(event)">
             <input type="hidden" id="qId">
-            <div class="field full" id="qDateEditWrap" style="display:none;margin:10px 0 14px">
-              <label for="qDateEditOption">Data do orçamento ao salvar a edição</label>
-              <select id="qDateEditOption">
-                <option value="keep">Manter a data de criação original</option>
-                <option value="today">Atualizar para a data de hoje</option>
-              </select>
-              <small class="muted">Essa escolha altera a data exibida no orçamento. O histórico de edição também será registrado.</small>
-            </div>
             <div class="fieldgrid">
               <div class="field full"><label>Cliente *</label><select id="qClient" required></select></div>
               <div class="field"><label>Serviço</label><select id="qSvc"><option>Drywall</option><option>Steel Frame</option><option>Forros</option><option>Divisórias</option><option>Isolamento acústico / térmico</option><option>Outro</option></select></div>
               <div class="field"><label>Validade</label><select id="qVal"><option>10 dias</option><option selected>15 dias</option><option>20 dias</option><option>30 dias</option></select></div>
               <div class="field"><label>Condição de pagamento</label><select id="qCond"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option></select></div>
               <div class="field"><label>Forma de pagamento</label><select id="qMeth"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option></select></div>
-              <div class="field full"><label>Itens (descrição · un · qtd · valor unit.)</label><div id="qItems"></div><button type="button" class="btn ghost" onclick="addQI()">＋ Item</button></div>
+              <div class="field full"><label>Modo de valor deste orçamento</label><div class="actions" style="margin:0"><button type="button" class="btn ghost" id="qModeBtn" onclick="qModeToggle()">Modo: Pelos itens (tocar para trocar)</button></div></div>
+              <div class="field full" id="qFinalBox" hidden><label for="qFinal">Valor final (R$)</label><input id="qFinal" type="number" step="any" placeholder="Ex.: 3500" oninput="qT()"></div>
+              <div class="field full"><label id="qItemsLbl">Itens (descrição · un · qtd · valor unit.)</label><div id="qItems"></div><button type="button" class="btn ghost" onclick="addQI()">＋ Item</button></div>
               <div class="field full"><label>Prazo / observações</label><textarea id="qNotes" rows="3" placeholder="Prazo de execução, itens não inclusos..."></textarea></div>
             </div>
             <div class="stat" style="margin-top:12px"><div class="label">Total</div><div class="value" id="qTotal">R$ 0,00</div></div>
@@ -805,6 +801,12 @@ Suspensa</textarea>
               </div>
               <div class="field full">
                 <label>Itens (do catálogo ou digitado · un · qtd · custo unit.)</label>
+                <div class="actions" style="margin:0 0 8px"><button type="button" class="btn primary" id="mcOpenBtn" onclick="mcToggle()">🔍 Buscar no catálogo</button></div>
+                <div class="mcpanel" id="mcPanel" hidden>
+                  <input id="mcSearch" type="search" placeholder="Digite parte do nome (ex.: montante, placa, parafuso)" autocomplete="off" oninput="mcRender()">
+                  <div class="mcchips" id="mcChips"></div>
+                  <div id="mcResults"></div>
+                </div>
                 <div id="mItems"></div>
                 <button type="button" class="btn ghost" onclick="addMI()" style="margin-top:8px">＋ Item</button>
               </div>
@@ -1075,7 +1077,7 @@ function resetColors(){
 }
 function savePrefs(){
   let p=getPrefs();
-  ['orcPrefix','orcValidity','orcPayment','orcMethod','orcEditDateMode','backupMode'].forEach(id=>{
+  ['orcPrefix','orcValidity','orcPayment','orcMethod','orcDateOnEdit','orcModo','backupMode'].forEach(id=>{
     const el=document.getElementById(id);if(el)p[id]=el.value;
   });
   persistPrefs(p);
@@ -1083,7 +1085,6 @@ function savePrefs(){
 }
 function loadPrefs(){
   let p=getPrefs();
-  if(!p.orcEditDateMode)p.orcEditDateMode='ask';
   Object.keys(p).forEach(id=>{
     let e=document.getElementById(id);
     if(e){
@@ -1561,7 +1562,11 @@ document.getElementById('qItems').addEventListener('click',e=>{
   if(e.target.dataset.del!==undefined){qi.splice(+e.target.dataset.del,1);rQI()}
 });
 const qty=x=>(x.q===''||x.q==null)?1:(parseFloat(x.q)||0),tot=a=>a.reduce((s,x)=>s+qty(x)*(parseFloat(x.p)||0),0);
-function qT(){document.getElementById('qTotal').textContent=R$(tot(qi))}
+var qModo='itens';
+function qFinalVal(){return parseFloat(document.getElementById('qFinal').value)||0}
+function qT(){document.getElementById('qTotal').textContent=R$(qModo==='direto'?qFinalVal():tot(qi))}
+function qSetModo(m){qModo=m==='direto'?'direto':'itens';const d=qModo==='direto';document.getElementById('qItems').classList.toggle('qdireto',d);document.getElementById('qFinalBox').hidden=!d;document.getElementById('qModeBtn').textContent=d?'Modo: Valor final direto (tocar para trocar)':'Modo: Pelos itens (tocar para trocar)';document.getElementById('qItemsLbl').textContent=d?'Serviços (descrição · un · qtd) — o valor é o final':'Itens (descrição · un · qtd · valor unit.)';qT()}
+function qModeToggle(){qSetModo(qModo==='direto'?'itens':'direto')}
 function fillClients(){
   const o='<option value="">Selecione</option>'+readClients().map(c=>`<option value="${E(c.id)}">${E(c.name)}</option>`).join('');
   ['qClient','agClient'].forEach(id=>{
@@ -1573,9 +1578,8 @@ function resetQ(){
   document.getElementById('qForm').reset();
   document.getElementById('qId').value='';
   document.getElementById('qTitle').textContent='Novo orçamento';
-  document.getElementById('qDateEditWrap').style.display='none';
-  document.getElementById('qDateEditOption').value='keep';
   qi=[];addQI();addQI();
+  document.getElementById('qFinal').value='';qSetModo(getPrefs().orcModo||'itens');
   fillClients();
   const p=getPrefs();
   ['orcValidity:qVal','orcPayment:qCond','orcMethod:qMeth'].forEach(x=>{
@@ -1589,21 +1593,17 @@ function saveQ(ev){
   const l=readQ(),id=document.getElementById('qId').value,g=i=>document.getElementById(i).value;
   const items=qi.filter(x=>x.d.trim());
   if(!items.length){toast('Adicione ao menos um item.');return}
-  let o=l.find(x=>x.id===id);
+  const direto=qModo==='direto',fin=qFinalVal();
+  if(direto&&fin<=0){toast('Informe o valor final.');return}
+  let o=l.find(x=>x.id===id);const isEdit=!!o,hoje=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
   if(!o){
     const pf=(getPrefs().orcPrefix||'ANB-ORC');
     const n=l.reduce((m,x)=>Math.max(m,x.n||0),0)+1;
-    o={id:'q_'+Date.now(),n,num:pf+'-'+String(n).padStart(4,'0'),status:'Pendente',date:new Date().toISOString().slice(0,10)};
+    o={id:'q_'+Date.now(),n,num:pf+'-'+String(n).padStart(4,'0'),status:'Pendente',date:hoje};
     l.unshift(o);
   }
-  Object.assign(o,{client:g('qClient'),svc:g('qSvc'),val:g('qVal'),cond:g('qCond'),meth:g('qMeth'),notes:g('qNotes'),items:JSON.parse(JSON.stringify(items)),total:tot(items)});
-  if(id){
-    const editedAt=new Date().toISOString();
-    o.editedAt=editedAt;
-    const dateMode=getPrefs().orcEditDateMode||'ask';
-    const chosenMode=dateMode==='ask'?g('qDateEditOption'):dateMode;
-    if(chosenMode==='today')o.date=editedAt.slice(0,10);
-  }
+  Object.assign(o,{client:g('qClient'),svc:g('qSvc'),val:g('qVal'),cond:g('qCond'),meth:g('qMeth'),notes:g('qNotes'),items:JSON.parse(JSON.stringify(direto?items.map(x=>Object.assign({},x,{p:''})):items)),total:direto?fin:tot(items),modo:qModo,final:direto?fin:0});
+  if(isEdit&&getPrefs().orcDateOnEdit==='hoje'){o.created=o.created||o.date;o.date=hoje}
   lsSet('anb_v4_quotes',JSON.stringify(l));
   resetQ();rQ();
   toast('Orçamento salvo.');
@@ -1639,13 +1639,11 @@ document.getElementById('qList').addEventListener('click',e=>{
   if(a==='del'&&ask('Excluir '+o.num+'?')){lsSet('anb_v4_quotes',JSON.stringify(l.filter(x=>x.id!==o.id)));rQ()}
   if(a==='ed'){
     document.getElementById('qId').value=o.id;
-    const dateMode=getPrefs().orcEditDateMode||'ask';
-    document.getElementById('qDateEditWrap').style.display=dateMode==='ask'?'block':'none';
-    document.getElementById('qDateEditOption').value='keep';
     fillClients();
     const s=(i,v)=>{const el=document.getElementById(i);if(el)el.value=v};
     s('qClient',o.client);s('qSvc',o.svc);s('qVal',o.val);s('qCond',o.cond);s('qMeth',o.meth);s('qNotes',o.notes||'');
     qi=JSON.parse(JSON.stringify(o.items));rQI();
+    document.getElementById('qFinal').value=o.final||'';qSetModo(o.modo||'itens');
     document.getElementById('qTitle').textContent='Editando '+o.num;
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -1660,7 +1658,7 @@ let cur=null;
 function showPDF(o){
   cur=o;
   const p=getPrefs(),c=readClients().find(x=>x.id===o.client)||{},logo=document.getElementById('brandLogo').src;
-  const rows=o.items.map(x=>`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td><td class="r">${R$(x.p)}</td><td class="r">${R$(qty(x)*(x.p||0))}</td></tr>`).join('');
+  const direto=o.modo==='direto',rows=o.items.map(x=>direto?`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td></tr>`:`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td><td class="r">${R$(x.p)}</td><td class="r">${R$(qty(x)*(x.p||0))}</td></tr>`).join('');
   document.getElementById('pdfPaper').innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b4f80;padding-bottom:12px">
       <img src="${logo}" style="height:80px">
@@ -1670,7 +1668,7 @@ function showPDF(o){
     <small>${E([p.companyPhone,p.companyEmail,p.companyCity].filter(Boolean).join(' · '))}</small></p>
     <p><b>Cliente:</b> ${E(c.name||'-')}<br><small>${E([c.phone,c.email,c.address,c.city].filter(Boolean).join(' · '))}</small></p>
     <p><b>Serviço:</b> ${E(o.svc)}</p>
-    <table><tr><th>Descrição</th><th>Un</th><th>Qtd</th><th class="r">Unitário</th><th class="r">Subtotal</th></tr>${rows}</table>
+    <table><tr><th>Descrição</th><th>Un</th><th>Qtd</th>${direto?'':'<th class="r">Unitário</th><th class="r">Subtotal</th>'}</tr>${rows}</table>
     <div class="tot">TOTAL: ${R$(o.total)}</div>
     <p><b>Pagamento:</b> ${E(o.cond)} · ${E(o.meth)}</p>
     ${o.notes?`<p><b>Observações:</b> ${E(o.notes)}</p>`:''}
@@ -1933,7 +1931,13 @@ function renderCatMat(){
     empty.textContent=all.length?'Nenhum material corresponde à busca.':'Nenhum material no catálogo. Cadastre para usar nas receitas.';
     root.appendChild(empty); return;
   }
-  filtered.forEach(c=>{
+  const groups={};
+  filtered.forEach(c=>{(groups[c.category||'Outro']=groups[c.category||'Outro']||[]).push(c)});
+  Object.keys(groups).sort(catOrder).forEach(g=>{
+    const det=document.createElement('details'); det.className='catgrp'; det.open=!!term||all.length<=40;
+    const sm=document.createElement('summary'); sm.innerHTML=`<b>${E(g)}</b><span>${groups[g].length} item(ns)</span>`; det.appendChild(sm);
+    const box=document.createElement('div'); box.className='client-list';
+    groups[g].sort(byName).forEach(c=>{
     const card=document.createElement('article'); card.className='client-item';
     card.innerHTML=`<div class="client-item-top"><strong>${E(c.name)}</strong><span class="client-type">${E(c.category||'')}</span></div>
       <div class="client-meta"><span>${E(c.un)}</span><span>${c.cost?R$(c.cost):'Sem custo'}</span><span>${E(c.supplier||'')}</span></div>
@@ -1943,7 +1947,9 @@ function renderCatMat(){
         <button type="button" class="danger" data-cd="${E(c.id)}">Excluir</button>
         <button type="button" data-cr="${E(c.id)}">Usar na receita</button>
       </div>`;
-    root.appendChild(card);
+      box.appendChild(card);
+    });
+    det.appendChild(box); root.appendChild(det);
   });
 }
 const __catList=document.getElementById('catList'); if(__catList) __catList.addEventListener('click',e=>{
@@ -1965,9 +1971,12 @@ function addMI(n,u,q,c,catId){
   rMI();
 }
 function catOptionsHtml(selectedId){
-  const opts=['<option value="">— Digitar / catálogo —</option>'];
-  readCat().forEach(c=>{
-    opts.push(`<option value="${E(c.id)}"${c.id===selectedId?' selected':''}>${E(c.name)}</option>`);
+  const opts=['<option value="">— Digitar / catálogo —</option>'],g={};
+  readCat().forEach(c=>{(g[c.category||'Outro']=g[c.category||'Outro']||[]).push(c)});
+  Object.keys(g).sort(catOrder).forEach(k=>{
+    opts.push('<optgroup label="'+E(k)+' ('+g[k].length+')">');
+    g[k].sort(byName).forEach(c=>opts.push(`<option value="${E(c.id)}"${c.id===selectedId?' selected':''}>${E(c.name)}</option>`));
+    opts.push('</optgroup>');
   });
   return opts.join('');
 }
@@ -2521,7 +2530,7 @@ function esRender(){document.getElementById('esRes').hidden=false;document.getEl
 function esUpd(el,k){const i=+el.closest('[data-i]').dataset.i;esL[i][k]=(k==='d'||k==='u')?el.value:(parseFloat(el.value)||0);esTot()}
 function esVals(){const area=parseFloat(document.getElementById('esArea').value)||0,mo=(parseFloat(document.getElementById('esMo').value)||0)*area,mg=parseFloat(document.getElementById('esMg').value)||0,mat=esL.reduce((s,l)=>s+(l.q||0)*(l.p||0),0),g=(mat+mo)*mg/100;return{area,mo,mg,mat,g,tot:mat+mo+g}}
 function esTot(){const v=esVals(),s=(i,x)=>document.getElementById(i).textContent=R$(x);s('esTm',v.mat);s('esTl',v.mo);s('esTg',v.g);s('esTot',v.tot)}
-function esConv(){const v=esVals(),f=1+v.mg/100,r2=x=>Math.round(x*100)/100,items=esL.filter(l=>l.q>0).map(l=>({d:l.d,u:l.u,q:l.q,p:r2((l.p||0)*f)}));if(v.mo>0)items.push({d:'Mão de obra (instalação)',u:'m²',q:v.area,p:r2(v.mo/v.area*f)});const cli=document.getElementById('esCli').value;resetQ();qTab('q');qi=items;rQI();fillClients();if(cli)document.getElementById('qClient').value=cli;document.getElementById('qNotes').value='Orçamento gerado a partir de esboço (estimativa). Confirmar medidas no local.';toast('Esboço convertido. Revise e salve.')}
+function esConv(){const v=esVals(),f=1+v.mg/100,r2=x=>Math.round(x*100)/100,items=esL.filter(l=>l.q>0).map(l=>({d:l.d,u:l.u,q:l.q,p:r2((l.p||0)*f)}));if(v.mo>0)items.push({d:'Mão de obra (instalação)',u:'m²',q:v.area,p:r2(v.mo/v.area*f)});const cli=document.getElementById('esCli').value;resetQ();qTab('q');qSetModo('itens');qi=items;rQI();fillClients();if(cli)document.getElementById('qClient').value=cli;document.getElementById('qNotes').value='Orçamento gerado a partir de esboço (estimativa). Confirmar medidas no local.';toast('Esboço convertido. Revise e salve.')}
 function impNum(s){s=String(s||'').replace(/R\$|\s/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0}
 function impRun(){const lines=document.getElementById('impTxt').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Cole os itens ou escolha um arquivo.');return}const d=lines[0].indexOf('\t')>=0?'\t':lines[0].indexOf(';')>=0?';':lines[0].indexOf('|')>=0?'|':',';let rows=lines.map(l=>l.split(d).map(x=>x.trim().replace(/^"|"$/g,'')));if(['nome','material','item','produto','descricao'].indexOf(nzc(rows[0][0]))>=0)rows=rows.slice(1);const cur=readCat(),idx={};cur.forEach(x=>idx[nzc(x.name)]=x);let add=0,upd=0,bad=0;rows.forEach((r,i)=>{if(!r[0]){bad++;return}const cost=impNum(r[2]),cat=CATS.find(c=>nzc(c)===nzc(r[3]))||'Outro',e=idx[nzc(r[0])];if(e){if(cost>0)e.cost=cost;if(r[1])e.un=r[1];if(r[3])e.category=cat;if(r[4])e.supplier=r[4];upd++}else{const n={id:'mat_i'+Date.now()+'_'+i,name:r[0],un:r[1]||'un',cost:cost,category:cat,supplier:r[4]||'',notes:'Importado'};cur.push(n);idx[nzc(n.name)]=n;add++}});writeCat(cur);renderCatMat();document.getElementById('impOut').textContent=add+' novo(s), '+upd+' atualizado(s)'+(bad?', '+bad+' linha(s) ignorada(s)':'')+'.';document.getElementById('impTxt').value='';toast('Catálogo importado.')}
 document.getElementById('impFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(r.result)}catch(x){t=new TextDecoder('windows-1252').decode(r.result)}document.getElementById('impTxt').value=t;toast('Arquivo carregado. Toque em Importar.')};r.readAsArrayBuffer(f)});
@@ -2588,6 +2597,24 @@ function cloudPayload(){const o={};for(let i=0;i<localStorage.length;i++){const 
 async function cloudSend(){try{const c=await cloudInit(),u=c.auth.currentUser;if(!u){toast('Entre na nuvem primeiro.');return}const o=cloudPayload(),json=JSON.stringify(o);if(json.length>8e6){toast('Dados grandes demais para enviar (acima de 8 MB).');return}cloudSet('Enviando…');const at=Date.now(),b='backups/'+u.uid,n=Object.keys(o).length;await c.set(c.ref(c.db,b+'/data'),json);await c.set(c.ref(c.db,b+'/meta'),{at,n,bytes:json.length});cloudSet('Último backup na nuvem: '+new Date(at).toLocaleString('pt-BR')+' ('+n+' itens)');toast('Backup enviado para a nuvem.')}catch(e){cloudSet(cloudErr(e),true);toast('Backup não enviado.')}}
 async function cloudRestore(){try{const c=await cloudInit(),u=c.auth.currentUser;if(!u){toast('Entre na nuvem primeiro.');return}const m=await c.get(c.ref(c.db,'backups/'+u.uid+'/meta'));if(!m.exists()){toast('Nenhum backup na nuvem.');return}if(!ask('Restaurar o backup de '+new Date(m.val().at).toLocaleString('pt-BR')+'? Os dados atuais deste aparelho serão substituídos.'))return;const s=await c.get(c.ref(c.db,'backups/'+u.uid+'/data')),o=JSON.parse(s.val());let n=0;Object.keys(o).forEach(k=>{if(k.indexOf('anb_')===0&&CL_SKIP.indexOf(k)<0&&typeof o[k]==='string'){localStorage.setItem(k,o[k]);n++}});toast('Restaurado: '+n+' itens. Recarregando…');setTimeout(()=>location.reload(),1200)}catch(e){cloudSet(cloudErr(e),true);toast('Restauração falhou.')}}
 window.addEventListener('load',()=>{cloudInit().catch(()=>cloudSet('Sem conexão: o backup na nuvem precisa de internet.',true))});
+
+/* ===== v5.6: busca na receita de materiais + listas por categoria ===== */
+function catOrder(a,b){const i=CATS.indexOf(a),j=CATS.indexOf(b);return (i<0?99:i)-(j<0?99:j)||String(a).localeCompare(String(b),'pt-BR')}
+function byName(a,b){return String(a.name).localeCompare(String(b.name),'pt-BR')}
+let mcCat='';
+function mcToggle(){const p=document.getElementById('mcPanel');p.hidden=!p.hidden;if(!p.hidden){mcRender();document.getElementById('mcSearch').focus()}}
+function mcMatches(){const t=nzc(document.getElementById('mcSearch').value||'').split(/\s+/).filter(Boolean);return readCat().filter(c=>(!mcCat||(c.category||'Outro')===mcCat)&&t.every(w=>nzc([c.name,c.category,c.supplier,c.notes].join(' ')).indexOf(w)>=0))}
+function mcRender(){
+  const all=readCat(),cats=[...new Set(all.map(c=>c.category||'Outro'))].sort(catOrder),box=document.getElementById('mcResults');
+  document.getElementById('mcChips').innerHTML=['<button type="button" class="mcchip'+(mcCat?'':' on')+'" data-mcc="">Todas ('+all.length+')</button>'].concat(cats.map(g=>'<button type="button" class="mcchip'+(mcCat===g?' on':'')+'" data-mcc="'+E(g)+'">'+E(g)+' ('+all.filter(c=>(c.category||'Outro')===g).length+')</button>')).join('');
+  if(!all.length){box.innerHTML='<div class="client-empty">O catálogo está vazio. Cadastre ou importe materiais em Cadastro materiais.</div>';return}
+  const res=mcMatches();
+  if(!res.length){box.innerHTML='<div class="client-empty">Nenhum material encontrado.</div>';return}
+  const MAX=60,g={};res.slice(0,MAX).forEach(c=>{(g[c.category||'Outro']=g[c.category||'Outro']||[]).push(c)});
+  box.innerHTML=Object.keys(g).sort(catOrder).map(k=>'<div class="mcgrp"><h4>'+E(k)+' · '+g[k].length+'</h4>'+g[k].sort(byName).map(c=>'<div class="mcrow"><div><b>'+E(c.name)+'</b><small>'+E(c.un)+' · '+(c.cost?R$(c.cost):'Sem custo')+(c.supplier?' · '+E(c.supplier):'')+'</small></div><button type="button" class="btn primary" data-mca="'+E(c.id)+'">＋ Adicionar</button></div>').join('')+'</div>').join('')+(res.length>MAX?'<div class="footnote">Mostrando '+MAX+' de '+res.length+'. Digite mais letras para refinar.</div>':'');
+}
+function mcAdd(id){const c=readCat().find(x=>x.id===id);if(!c)return;const k=mi.findIndex(x=>!String(x.n).trim()&&!x.catId),row={n:c.name||'',u:c.un||'un',q:'1',c:c.cost||'',catId:c.id};if(k>=0)mi[k]=row;else mi.push(row);rMI();toast('Adicionado: '+c.name)}
+document.getElementById('mcPanel').addEventListener('click',e=>{if(e.target.dataset.mcc!==undefined){mcCat=e.target.dataset.mcc;mcRender()}if(e.target.dataset.mca)mcAdd(e.target.dataset.mca)});
 </script>
 </body>
 
