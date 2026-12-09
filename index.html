@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071426"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ANB PLAN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#071426">
+<meta name="referrer" content="no-referrer"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ANB PLAN"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ANB-PLAN</title>
 <style>
 
@@ -207,7 +208,7 @@ button{cursor:pointer}
     <button data-view="config"><span class="ico">⚙</span>Configurações</button>
   </nav>
     <div class="nav" style="margin-top:-16px"><button type="button" id="navExit" onclick="exitApp()" title="Trancar o aplicativo"><span class="ico">⎋</span>Sair</button></div>
-  <div class="sidefoot">Soluções inteligentes em construções a seco<br><br><span class="tag">Versão 5.1 · Local</span></div>
+  <div class="sidefoot">Soluções inteligentes em construções a seco<br><br><span class="tag">Versão 6.1 · Local</span></div>
 </aside>
 
 <section class="main">
@@ -333,8 +334,10 @@ button{cursor:pointer}
             </div>
             <div class="actions">
               <button class="btn primary" type="button" onclick="exportBackup()">⬇ Exportar backup JSON</button>
+              <button class="btn ghost" type="button" onclick="exportBackup(true)">⬇ Exportar com fotos</button>
               <label class="btn ghost" style="cursor:pointer">⬆ Importar backup<input type="file" accept=".json,application/json" hidden onchange="importBackup(event)"></label>
             </div>
+            <p class="footnote" id="storageUsage" style="margin-top:10px">Espaço usado neste aparelho: calculando…</p>
             <div class="notice">Os dados ficam apenas neste navegador/aparelho. Faça backup regularmente.</div>
 
             <h2 style="margin-top:28px">Backup na nuvem</h2>
@@ -1208,10 +1211,21 @@ function updateActivity(){
     root.innerHTML=top.map(i=>`<div>${i.html}</div>`).join('');
   }
 }
-async function exportBackup(){
+function updateStorageUsage(){
+  let bytes=0;
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k&&k.indexOf('anb_')===0)bytes+=(k.length+(localStorage.getItem(k)||'').length)*2;
+    }
+  }catch(e){}
+  const kb=(bytes/1024).toFixed(1),el=document.getElementById('storageUsage');
+  if(el)el.textContent='Espaço usado neste aparelho: '+kb+' KB (limite aproximado do navegador: 5.000 KB)';
+}
+async function exportBackup(withPhotos=false){
   const data={
     app:'ANB PLAN',
-    version:'5.1-local',
+    version:'6.1-local',
     createdAt:new Date().toISOString(),
     settings:getPrefs(),
     clients:readClients(),
@@ -1223,15 +1237,18 @@ async function exportBackup(){
     finance:readF(),
     leads:readA()
   };
-  const json=JSON.stringify(data,null,2),name='ANB_PLAN_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  if(withPhotos){
+    try{data.photos=JSON.parse(localStorage.getItem('anb_ph_local')||'{}')}catch(e){data.photos={}}
+  }
+  const json=JSON.stringify(data,null,2),suffix=withPhotos?'_completo_':'_',name='ANB_PLAN_backup'+suffix+new Date().toISOString().slice(0,10)+'.json';
   let dl=null;try{dl=await claude.use('downloads')}catch(e){}
-  if(dl){dl.save({filename:name,data:json}).then(()=>toast('Backup exportado.')).catch(()=>toast('Backup não foi salvo.'));return}
+  if(dl){dl.save({filename:name,data:json}).then(()=>toast(withPhotos?'Backup completo exportado.':'Backup exportado.')).catch(()=>toast('Backup não foi salvo.'));return}
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
   a.download=name;
   a.click();
   URL.revokeObjectURL(a.href);
-  toast('Backup exportado.');
+  toast(withPhotos?'Backup completo (com fotos) exportado.':'Backup exportado.');
 }
 function importBackup(ev){
   const f=ev.target.files[0];if(!f)return;
@@ -1250,11 +1267,14 @@ function importBackup(ev){
       if(Array.isArray(d.finance))lsSet('anb_v4_fin',JSON.stringify(d.finance));
       if(Array.isArray(d.leads))lsSet('anb_v4_leads',JSON.stringify(d.leads));
       if(Array.isArray(d.agenda))lsSet('anb_v4_agenda',JSON.stringify(d.agenda));
+      if(d.photos&&typeof d.photos==='object'){
+        try{PL=d.photos;localStorage.setItem('anb_ph_local',JSON.stringify(PL))}catch(err){toast('Dados restaurados, mas as fotos excederam o espaço do aparelho.')}
+      }
       loadPrefs();
       renderClients();updateClientDashboard();
       refreshOSClients();renderOS();updateOSStats();
       refreshTechOS();renderTechRecords();
-      rQ();rAg();allR();
+      rQ();rAg();allR();updateStorageUsage();
       toast('Backup restaurado com sucesso.');
     }catch(e){toast('Não foi possível restaurar: arquivo inválido.');}
   };
@@ -2308,7 +2328,14 @@ document.getElementById('phBody').addEventListener('click',e=>{
 
 
 /* ===== PIN / Lock ===== */
-let __unlocked = false;
+let __unlocked = false, __pinFails = 0, __pinLockUntil = 0, __idleTimer = null;
+function resetIdleTimer(){
+  clearTimeout(__idleTimer);
+  const rec = getPinRecord();
+  if(!rec || !rec.hash || !__unlocked) return;
+  __idleTimer = setTimeout(()=>{ lockNow(); toast('Sessão bloqueada por inatividade.'); }, 15 * 60 * 1000);
+}
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev, resetIdleTimer, {passive:true}));
 const PIN_KEY = 'anb_v5_pin';
 
 async function sha256(text){
@@ -2411,6 +2438,11 @@ async function submitLock(){
     return;
   }
   // unlock
+  if(Date.now() < __pinLockUntil){
+    const sec = Math.ceil((__pinLockUntil - Date.now())/1000);
+    err.textContent = 'Aguarde ' + sec + 's antes de tentar novamente.';
+    return;
+  }
   const rec = getPinRecord();
   if(!rec || !rec.hash || !rec.salt){
     hideLockScreen();
@@ -2418,11 +2450,20 @@ async function submitLock(){
   }
   const hash = await hashPin(pin, rec.salt);
   if(hash !== rec.hash){
-    err.textContent = 'PIN incorreto.';
+    __pinFails++;
+    if(__pinFails >= 5){
+      __pinLockUntil = Date.now() + 15000;
+      __pinFails = 0;
+      err.textContent = 'Muitas tentativas. Aguarde 15s.';
+    } else {
+      err.textContent = 'PIN incorreto.';
+    }
     document.getElementById('lockPin').value = '';
     return;
   }
+  __pinFails = 0;
   hideLockScreen();
+  resetIdleTimer();
 }
 
 function lockAltAction(){ /* reserved */ }
@@ -2546,6 +2587,12 @@ function dashRefresh(){
   const mo=Math.max(1,wait,run,done);[['bw1',wait],['bw2',run],['bw3',done]].forEach(([i,v])=>{const e=document.getElementById(i);if(e)e.style.width=(v/mo*100)+'%'});
   S('kRec',R(sum('Receita','Pago',mk0)));S('kAre',R(sum('Receita','Pendente')));
   S('sAgenda',readAg().filter(x=>x.d>=today).length);S('sClientes',readClients().length);
+  const agEl=document.getElementById('dashAgenda');
+  if(agEl){
+    const cs=readClients(),prox=readAg().filter(x=>x.d>=today).sort((a,b)=>(a.d+(a.h||'')).localeCompare(b.d+(b.h||''))).slice(0,4);
+    if(!prox.length){agEl.className='empty';agEl.innerHTML='<b>Nenhum compromisso</b>Os próximos compromissos aparecerão aqui.';}
+    else{agEl.className='activity';agEl.innerHTML=prox.map(a=>{const c=cs.find(x=>x.id===a.c);return `<div><b>${E(a.t)}</b>${a.d.split('-').reverse().join('/')} ${E(a.h||'')}${c?' · '+E(c.name):''}${a.p?' · '+E(a.p):''}</div>`;}).join('');}
+  }
   const ms=[];for(let i=5;i>=0;i--){const d=new Date(new Date().getFullYear(),new Date().getMonth()-i,1);ms.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')})}
   const v=ms.map(m=>({r:sum('Receita','Pago',m.k),d:sum('Despesa','Pago',m.k)})),mx=Math.max(1,...v.flatMap(x=>[x.r,x.d])),bar=document.getElementById('dBar');
   if(bar)bar.innerHTML=v.some(x=>x.r||x.d)?'<svg viewBox="0 0 420 170" width="100%" role="img" aria-label="Receitas e despesas por mês"><line x1="8" y1="140" x2="412" y2="140" stroke="#183b5b"/>'+ms.map((m,i)=>{const x=22+i*66,hr=v[i].r/mx*115,hd=v[i].d/mx*115;return '<rect class="dbar" x="'+x+'" y="'+(140-hr)+'" width="20" height="'+hr+'" rx="4" fill="#12c99a"><title>'+m.l+' receitas: '+R(v[i].r)+'</title></rect><rect class="dbar" x="'+(x+23)+'" y="'+(140-hd)+'" width="20" height="'+hd+'" rx="4" fill="#f16d7a"><title>'+m.l+' despesas: '+R(v[i].d)+'</title></rect><text x="'+(x+21)+'" y="157" text-anchor="middle" font-size="10" fill="#8aa7c2">'+m.l+'</text>'}).join('')+'</svg><div class="dl"><span><i style="background:#12c99a"></i>Receitas pagas</span><span><i style="background:#f16d7a"></i>Despesas pagas</span></div>':'<div class="empty"><b>Sem lançamentos pagos</b>Os valores pagos dos últimos 6 meses aparecerão aqui.</div>';
@@ -2625,6 +2672,26 @@ function exitApp(){
   document.getElementById('side').classList.remove('open');
   lockNow();
 }
+
+/* ===== v6.1: atalho ESC, indicador de armazenamento e auto-backup ===== */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.getElementById('pdfBox')?.classList.remove('on');
+    document.getElementById('phBox')?.classList.remove('on');
+  }
+});
+let __autoCloudT=null;
+const _lsSetOrig=lsSet;
+lsSet=function(k,v){
+  _lsSetOrig(k,v);
+  updateStorageUsage();
+  if(k&&k.indexOf('anb_')===0&&k!=='anb_v5_pin'&&getPrefs().backupMode==='auto'&&CL&&CL.auth&&CL.auth.currentUser){
+    clearTimeout(__autoCloudT);
+    __autoCloudT=setTimeout(()=>{cloudSend().catch(()=>{})},4000);
+  }
+};
+updateStorageUsage();
+resetIdleTimer();
 </script>
 </body>
 
