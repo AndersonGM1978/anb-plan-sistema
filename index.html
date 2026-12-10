@@ -542,7 +542,7 @@ Suspensa</textarea>
       <div class="actions" id="qtabs" style="margin:0 0 14px"><button class="btn primary" id="tabQ" onclick="qTab('q')">Orçamentos</button><button class="btn ghost" id="tabE" onclick="qTab('e')">Esboço de Orçamento</button></div>
       <div id="esbox" style="display:none">
         <div class="heading">
-          <div><h1>Esboço de Orçamento</h1><p>Mesma estrutura do orçamento, salvo separadamente como Esboço (ex.: Esboço 004 → Orc Anb 004).</p></div>
+          <div><h1>Esboço de Orçamento</h1><p>Mesma estrutura do orçamento, salvo como Esboço e copiado automaticamente para Orçamentos (ex.: Esboço 0004 → ANB-ORC- 0004).</p></div>
           <button class="btn primary" type="button" onclick="resetEs()">＋ Novo esboço</button>
         </div>
 
@@ -567,7 +567,7 @@ Suspensa</textarea>
             <form id="esForm" onsubmit="saveEs(event)">
               <input type="hidden" id="esId">
               <div class="fieldgrid">
-                <div class="field"><label>Número / Identificação</label><input id="esNumInput" placeholder="Automático (ex.: Esboço 001)"></div>
+                <div class="field"><label>Número / Identificação</label><input id="esNumInput" placeholder="Automático (ex.: Esboço 0004)"></div>
                 <div class="field"><label>Cliente (opcional no esboço)</label><select id="esCli"></select></div>
                 <div class="field"><label>Serviço</label><select id="esService"><option>Drywall</option><option>Steel Frame</option><option>Forros</option><option>Divisórias</option><option>Isolamento acústico / térmico</option><option>Outro</option></select></div>
                 <div class="field"><label>Validade</label><select id="esVal"><option>10 dias</option><option selected>15 dias</option><option>20 dias</option><option>30 dias</option></select></div>
@@ -604,7 +604,7 @@ Suspensa</textarea>
           <form id="qForm" onsubmit="saveQ(event)">
             <input type="hidden" id="qId">
             <div class="fieldgrid">
-              <div class="field"><label>Número do orçamento</label><input id="qNumInput" placeholder="Automático (ex.: Orc Anb 004)"></div>
+              <div class="field"><label>Número do orçamento</label><input id="qNumInput" placeholder="Automático (ex.: ANB-ORC- 0004)"></div>
               <div class="field"><label>Cliente *</label><select id="qClient" required></select></div>
               <div class="field"><label>Serviço</label><select id="qSvc"><option>Drywall</option><option>Steel Frame</option><option>Forros</option><option>Divisórias</option><option>Isolamento acústico / térmico</option><option>Outro</option></select></div>
               <div class="field"><label>Validade</label><select id="qVal"><option>10 dias</option><option selected>15 dias</option><option>20 dias</option><option>30 dias</option></select></div>
@@ -1661,9 +1661,10 @@ function saveQ(ev){
   let o=l.find(x=>x.id===id);const isEdit=!!o,hoje=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
   const customNum=(document.getElementById('qNumInput')?.value||'').trim();
   if(!o){
-    const pf=(getPrefs().orcPrefix||'ANB-ORC');
-    const n=l.reduce((m,x)=>Math.max(m,x.n||0),0)+1;
-    o={id:'q_'+Date.now(),n,num:customNum||(pf+'-'+String(n).padStart(4,'0')),status:'Pendente',date:hoje};
+    const pf=(getPrefs().orcPrefix||'ANB-ORC').trim();
+    const sep=pf==='ANB-ORC'?'- ':'-';
+    const n=nextDraftSeq(readEs(),l);
+    o={id:'q_'+Date.now(),n,num:customNum||(pf+sep+String(n).padStart(4,'0')),status:'Pendente',date:hoje};
     l.unshift(o);
   } else if(customNum) {
     o.num=customNum;
@@ -1681,7 +1682,7 @@ function rQ(){
   root.innerHTML=l.length?l.map(o=>{
     const c=cs.find(x=>x.id===o.client);
     return `<article class="client-item" data-id="${o.id}">
-      <div class="client-item-top"><strong>${E(o.num)} — ${E(c?c.name:'(cliente removido)')}</strong><span class="client-type">${R$(o.total)}</span></div>
+      <div class="client-item-top"><strong>${E(o.num)} — ${E(c?c.name:(o.client?'(cliente removido)':'Sem cliente vinculado'))}</strong><span class="client-type">${R$(o.total)}</span></div>
       <div class="client-meta"><span>${E(o.svc)}</span><span>${o.date.split('-').reverse().join('/')}</span></div>
       <div class="client-actions">
         <select class="qsel" data-st>${['Pendente','Aprovado','Recusado'].map(s=>`<option${o.status===s?' selected':''}>${s}</option>`).join('')}</select>
@@ -2659,9 +2660,27 @@ function resetEs(){
     if(p[a]&&document.getElementById(b))document.getElementById(b).value=p[a];
   });
 }
+function nextDraftSeq(drafts,quotes){
+  const savedSeq=Number(lsGet('anb_v6_draft_seq')||0);
+  const maxFromList=(arr)=>(arr||[]).reduce((max,item)=>{
+    const m=String(item.num||'').match(/(\d+)\s*$/);
+    const numFromStr=m?parseInt(m[1],10):0;
+    return Math.max(max,Number(item.n)||0,numFromStr);
+  },0);
+  const next=Math.max(savedSeq,maxFromList(drafts),maxFromList(quotes))+1;
+  lsSet('anb_v6_draft_seq',String(next));
+  return next;
+}
+function fmtOrcNum(numStr,fallbackN){
+  const m=String(numStr||'').match(/(\d+)\s*$/);
+  const digits=m?m[1].padStart(4,'0'):String(fallbackN||1).padStart(4,'0');
+  const pf=(getPrefs().orcPrefix||'ANB-ORC').trim();
+  const sep=pf==='ANB-ORC'?'- ':'-';
+  return pf+sep+digits;
+}
 function saveEs(ev){
   ev.preventDefault();
-  const l=readEs(),id=document.getElementById('esId').value,g=i=>document.getElementById(i).value;
+  const l=readEs(),quotes=readQ(),id=document.getElementById('esId').value,g=i=>document.getElementById(i).value;
   const items=esi.filter(x=>x.d.trim());
   if(!items.length){toast('Adicione ao menos um item no esboço.');return}
   const direto=esModo==='direto',fin=esFinalVal();
@@ -2670,21 +2689,47 @@ function saveEs(ev){
   const hoje=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
   const customNum=(document.getElementById('esNumInput')?.value||'').trim();
   if(!o){
-    const n=l.reduce((m,x)=>Math.max(m,x.n||0),0)+1;
-    o={id:'es_'+Date.now(),n,num:customNum||('Esboço '+String(n).padStart(3,'0')),date:hoje};
+    const n=nextDraftSeq(l,quotes);
+    const num4=String(n).padStart(4,'0');
+    o={id:'es_'+Date.now(),n,num:customNum||('Esboço '+num4),date:hoje};
     l.unshift(o);
   } else if(customNum){
     o.num=customNum;
   }
+  const clonedItems=JSON.parse(JSON.stringify(direto?items.map(x=>Object.assign({},x,{p:''})):items));
+  const totalCalc=direto?fin:tot(items);
   Object.assign(o,{
     client:g('esCli'),svc:g('esService'),val:g('esVal'),cond:g('esCond'),meth:g('esMeth'),
     notes:g('esNotes'),
-    items:JSON.parse(JSON.stringify(direto?items.map(x=>Object.assign({},x,{p:''})):items)),
-    total:direto?fin:tot(items),modo:esModo,final:direto?fin:0
+    items:clonedItems,
+    total:totalCalc,modo:esModo,final:direto?fin:0
+  });
+  const orcTitulo=fmtOrcNum(o.num,o.n);
+  let q=quotes.find(x=>x.fromDraftId===o.id);
+  if(!q){
+    q={
+      id:'q_'+Date.now()+'_'+Math.floor(Math.random()*1000),
+      n:Number(o.n)||1,
+      num:orcTitulo,
+      status:'Pendente',
+      date:o.date||hoje,
+      fromDraftId:o.id
+    };
+    quotes.unshift(q);
+  } else {
+    q.num=orcTitulo;
+  }
+  Object.assign(q,{
+    client:o.client,svc:o.svc,val:o.val,cond:o.cond,meth:o.meth,
+    notes:o.notes,
+    items:JSON.parse(JSON.stringify(clonedItems)),
+    total:totalCalc,modo:o.modo,final:o.final
   });
   lsSet('anb_v6_drafts',JSON.stringify(l));
-  resetEs();rEs();
-  toast('Esboço salvo na aba Esboço de Orçamento.');
+  lsSet('anb_v4_quotes',JSON.stringify(quotes));
+  resetEs();rEs();rQ();
+  if(typeof updateActivity==='function')updateActivity();
+  toast('Salvo: '+o.num+' e gerado '+q.num+' na aba Orçamentos.');
 }
 function rEs(){
   const l=readEs(),cs=readClients(),root=document.getElementById('esList');
@@ -2721,9 +2766,7 @@ document.getElementById('esList').addEventListener('click',e=>{
     window.scrollTo({top:0,behavior:'smooth'});
   }
   if(a==='conv'){
-    const m=(o.num||'').match(/(\d+)\s*$/);
-    const suf=m?m[1]:String(o.n||1).padStart(3,'0');
-    const sugNum='Orc Anb '+suf;
+    const sugNum=fmtOrcNum(o.num,o.n);
     resetQ();
     qTab('q');
     fillClients();
