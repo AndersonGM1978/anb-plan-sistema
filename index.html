@@ -2594,7 +2594,7 @@ loadPrefs();
 renderClients();updateClientDashboard();
 refreshOSClients();renderOS();updateOSStats();
 refreshTechOS();resetTechForm();renderTechRecords();
-fillClients();addQI();addQI();rQ();resetEs();rEs();rAg();
+fillClients();addQI();addQI();rQ();rAg();
 allR();
 if(typeof addMI==='function' && !mi.length){addMI();addMI();}
 if(typeof renderCatMat==='function')renderCatMat();
@@ -2609,8 +2609,8 @@ document.getElementById('syncChip').style.color='#12c99a';
 (function(){try{const s=document.getElementById('brandLogo').src;[['apple-touch-icon'],['icon']].forEach(r=>{const l=document.createElement('link');l.rel=r[0];l.href=s;document.head.appendChild(l)})}catch(e){}})();
 
 /* ===== v6.2: Esboço de Orçamento (mesma interface do orçamento, salvo separado) ===== */
-const readEs=()=>rd('anb_v6_drafts');
-let esi=[];
+function readEs(){return rd('anb_v6_drafts')}
+var esi=[];
 var esModo='itens';
 function esFinalVal(){return parseFloat(document.getElementById('esFinal').value)||0}
 function esT(){document.getElementById('esTotal').textContent=R$(esModo==='direto'?esFinalVal():tot(esi))}
@@ -2781,6 +2781,7 @@ function esGerar(){
 }
 function impNum(s){s=String(s||'').replace(/R\$|\s/g,'');if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0}
 function impRun(){const lines=document.getElementById('impTxt').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Cole os itens ou escolha um arquivo.');return}const d=lines[0].indexOf('\t')>=0?'\t':lines[0].indexOf(';')>=0?';':lines[0].indexOf('|')>=0?'|':',';let rows=lines.map(l=>l.split(d).map(x=>x.trim().replace(/^"|"$/g,'')));if(['nome','material','item','produto','descricao'].indexOf(nzc(rows[0][0]))>=0)rows=rows.slice(1);const cur=readCat(),idx={};cur.forEach(x=>idx[nzc(x.name)]=x);let add=0,upd=0,bad=0;rows.forEach((r,i)=>{if(!r[0]){bad++;return}const cost=impNum(r[2]),cat=CATS.find(c=>nzc(c)===nzc(r[3]))||'Outro',e=idx[nzc(r[0])];if(e){if(cost>0)e.cost=cost;if(r[1])e.un=r[1];if(r[3])e.category=cat;if(r[4])e.supplier=r[4];upd++}else{const n={id:'mat_i'+Date.now()+'_'+i,name:r[0],un:r[1]||'un',cost:cost,category:cat,supplier:r[4]||'',notes:'Importado'};cur.push(n);idx[nzc(n.name)]=n;add++}});writeCat(cur);renderCatMat();document.getElementById('impOut').textContent=add+' novo(s), '+upd+' atualizado(s)'+(bad?', '+bad+' linha(s) ignorada(s)':'')+'.';document.getElementById('impTxt').value='';toast('Catálogo importado.')}
+resetEs();rEs();
 document.getElementById('impFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(r.result)}catch(x){t=new TextDecoder('windows-1252').decode(r.result)}document.getElementById('impTxt').value=t;toast('Arquivo carregado. Toque em Importar.')};r.readAsArrayBuffer(f)});
 
 /* ===== v5.3: dashboard moderno com atualização automática ===== */
