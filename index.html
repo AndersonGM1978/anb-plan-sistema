@@ -2121,18 +2121,21 @@ function saveRecipe(ev){
   ev.preventDefault();
   const osId=document.getElementById('mOS').value;
   const os=readOS().find(x=>x.id===osId);
-  if(!os){ toast('Selecione uma OS cadastrada.'); return; }
+  const id=document.getElementById('mId').value;
+  const existing=id?readM().find(x=>x.id===id):null;
+  if(!os && !(existing && existing.fromDraftId)){ toast('Selecione uma OS cadastrada.'); return; }
   const items=mi.filter(x=>x.n && String(x.n).trim());
   if(!items.length){ toast('Adicione ao menos um material.'); return; }
-  const id=document.getElementById('mId').value;
   const total=items.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
   const rec={
     id: id||('rec_'+Date.now()),
-    osId: os.id,
-    osNumber: os.number,
-    clientId: os.clientId,
-    clientName: os.clientName,
-    title: safeText(document.getElementById('mRecipeName').value)||('Materiais — '+os.title),
+    osId: os ? os.id : (existing?.osId || ''),
+    osNumber: os ? os.number : (existing?.osNumber || ''),
+    clientId: os ? os.clientId : (existing?.clientId || ''),
+    clientName: os ? os.clientName : (existing?.clientName || ''),
+    fromDraftId: existing?.fromDraftId || '',
+    fromDraftNum: existing?.fromDraftNum || '',
+    title: safeText(document.getElementById('mRecipeName').value)||(os?'Materiais — '+os.title:(existing?.title||'Receita de materiais')),
     status: document.getElementById('mStatus').value,
     notes: safeText(document.getElementById('mNotes').value),
     items: JSON.parse(JSON.stringify(items)),
@@ -2185,8 +2188,8 @@ function rM(){
         <span class="client-type">${R$(x.total||0)}</span>
       </div>
       <div class="client-meta">
-        <span>${E(x.osNumber|| (o?o.number:''))}</span>
-        <span>${E(x.clientName|| (o?o.clientName:''))}</span>
+        <span>${E(x.osNumber|| (o?o.number:'') || (x.fromDraftNum ? 'Origem: '+x.fromDraftNum : 'Sem OS'))}</span>
+        <span>${E(x.clientName|| (o?o.clientName:'') || 'Sem cliente')}</span>
         <span>${E(x.status||'')}</span>
       </div>
       <div class="client-item-details">${itens}${more}</div>
@@ -2678,6 +2681,53 @@ function fmtOrcNum(numStr,fallbackN){
   const sep=pf==='ANB-ORC'?'- ':'-';
   return pf+sep+digits;
 }
+function syncRecipeFromDraft(o){
+  const cat=readCat();
+  const cs=readClients();
+  const cli=cs.find(x=>x.id===o.client);
+  const matItems=(o.items||[])
+    .filter(x=>x.d && String(x.d).trim() && nzc(x.d).indexOf('mao de obra')<0)
+    .map(x=>{
+      const norm=nzc(x.d);
+      const found=cat.find(c=>nzc(c.name)===norm) || cat.find(c=>norm.indexOf(nzc(c.name))>=0 || nzc(c.name).indexOf(norm)>=0);
+      return {
+        n: found ? found.name : x.d,
+        u: found ? (found.un || x.u || 'un') : (x.u || 'un'),
+        q: x.q || 1,
+        c: found ? (parseFloat(found.cost)||0) : 0,
+        catId: found ? found.id : ''
+      };
+    });
+  if(!matItems.length) return;
+  const total=matItems.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
+  const now=new Date().toISOString();
+  let l=readM();
+  let rec=l.find(x=>x.fromDraftId===o.id);
+  const data={
+    fromDraftId: o.id,
+    fromDraftNum: o.num,
+    clientId: cli ? cli.id : (rec?.clientId || ''),
+    clientName: cli ? cli.name : (rec?.clientName || ''),
+    title: 'Materiais — '+o.num+(o.svc?' ('+o.svc+')':''),
+    items: matItems,
+    total,
+    updatedAt: now
+  };
+  if(rec){
+    Object.assign(rec, data);
+  } else {
+    rec=Object.assign({
+      id: 'rec_'+Date.now()+'_'+Math.floor(Math.random()*1000),
+      osId: '',
+      osNumber: '',
+      status: 'Rascunho',
+      notes: 'Gerada automaticamente a partir de '+o.num,
+      createdAt: now
+    }, data);
+    l.unshift(rec);
+  }
+  W('anb_v4_mat', l);
+}
 function saveEs(ev){
   ev.preventDefault();
   const l=readEs(),quotes=readQ(),id=document.getElementById('esId').value,g=i=>document.getElementById(i).value;
@@ -2727,9 +2777,10 @@ function saveEs(ev){
   });
   lsSet('anb_v6_drafts',JSON.stringify(l));
   lsSet('anb_v4_quotes',JSON.stringify(quotes));
-  resetEs();rEs();rQ();
+  syncRecipeFromDraft(o);
+  resetEs();rEs();rQ();rM();
   if(typeof updateActivity==='function')updateActivity();
-  toast('Salvo: '+o.num+' e gerado '+q.num+' na aba Orçamentos.');
+  toast('Salvo: '+o.num+', gerado '+q.num+' e receita de materiais formulada.');
 }
 function rEs(){
   const l=readEs(),cs=readClients(),root=document.getElementById('esList');
