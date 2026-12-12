@@ -1769,19 +1769,20 @@ function genOS(o,l){
   const c=readClients().find(x=>x.id===o.client);
   if(!c){toast('Cliente do orçamento não encontrado.');return}
   const now=new Date().toISOString();
+  const osNum=String(o.num||'').trim()||('OS-'+String(Date.now()).slice(-6));
   const os={
-    id:'os_'+Date.now(),number:'OS-'+String(Date.now()).slice(-6),
-    clientId:c.id,clientName:c.name,title:o.svc+' — '+o.num,service:o.svc,
-    status:'Aguardando programação',responsible:'',team:'',start:'',end:'',
+    id:'os_'+Date.now(),number:osNum,
+    clientId:c.id,clientName:c.name,title:o.svc+' — '+osNum,service:o.svc,
+    status:(getPrefs().osDefaultStatus||'Aguardando programação'),responsible:'',team:'',start:'',end:'',
     address:[c.address,c.neighborhood,c.city].filter(Boolean).join(', '),
     description:o.items.map(x=>qty(x)+' '+x.u+' '+x.d).join('; '),
-    notes:'Origem: orçamento '+o.num+' · '+R$(o.total)+' · '+o.cond+' ('+o.meth+')'+(o.notes?' · '+o.notes:''),
+    notes:'Origem: orçamento '+osNum+' · '+R$(o.total)+' · '+o.cond+' ('+o.meth+')'+(o.notes?' · '+o.notes:''),
     createdAt:now,updatedAt:now
   };
   const a=readOS();a.unshift(os);writeOS(a);
   o.osId=os.id;lsSet('anb_v4_quotes',JSON.stringify(l));
   renderOS();updateOSStats();rQ();
-  toast('OS criada em Obras / OS.');
+  toast('OS '+osNum+' criada em Obras / OS.');
 }
 
 /* ===== Agenda ===== */
