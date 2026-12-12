@@ -1765,24 +1765,43 @@ function waLink(o,c){
   const t='Olá, '+(c?c.name:'')+'! Segue o orçamento '+o.num+' da '+(p.companyName||'ANB PLAN')+'.\nServiço: '+o.svc+'\nTotal: '+R$(o.total)+'\nPagamento: '+o.cond+' ('+o.meth+')\nValidade: '+o.val+'\nO PDF segue em anexo. Qualquer dúvida, estou à disposição.';
   return 'https://wa.me/'+n+'?text='+encodeURIComponent(t);
 }
+function extractOrcCode(numStr, fallbackN){
+  const m=String(numStr||'').match(/(\d+)\s*$/);
+  const digits=m?m[1].padStart(4,'0'):String(fallbackN||1).padStart(4,'0');
+  return 'ANB-ORC- '+digits;
+}
+
+function extractOSCode(numStr, fallbackN){
+  const m=String(numStr||'').match(/(\d+)\s*$/);
+  const digits=m?m[1].padStart(4,'0'):String(fallbackN||1).padStart(4,'0');
+  return 'ANB-OS- '+digits;
+}
+
 function genOS(o,l){
   const c=readClients().find(x=>x.id===o.client);
   if(!c){toast('Cliente do orçamento não encontrado.');return}
   const now=new Date().toISOString();
-  const osNum=String(o.num||'').trim()||('OS-'+String(Date.now()).slice(-6));
+  const orcNum=extractOrcCode(o.num,o.n);
+  const osNum=extractOSCode(o.num,o.n);
+  const svcName=String(o.svc||'').trim()||'Drywall';
+  const osTitle=osNum+' — '+svcName+' — '+orcNum;
   const os={
-    id:'os_'+Date.now(),number:osNum,
-    clientId:c.id,clientName:c.name,title:o.svc+' — '+osNum,service:o.svc,
+    id:'os_'+Date.now(),
+    seq:Number(o.n)||parseInt(osNum.replace(/\D/g,''),10)||1,
+    number:osNum,
+    quoteId:o.id,
+    quoteNum:orcNum,
+    clientId:c.id,clientName:c.name,title:osTitle,service:svcName,
     status:(getPrefs().osDefaultStatus||'Aguardando programação'),responsible:'',team:'',start:'',end:'',
     address:[c.address,c.neighborhood,c.city].filter(Boolean).join(', '),
     description:o.items.map(x=>qty(x)+' '+x.u+' '+x.d).join('; '),
-    notes:'Origem: orçamento '+osNum+' · '+R$(o.total)+' · '+o.cond+' ('+o.meth+')'+(o.notes?' · '+o.notes:''),
+    notes:'Origem: orçamento '+orcNum+' · '+R$(o.total)+' · '+o.cond+' ('+o.meth+')'+(o.notes?' · '+o.notes:''),
     createdAt:now,updatedAt:now
   };
   const a=readOS();a.unshift(os);writeOS(a);
   o.osId=os.id;lsSet('anb_v4_quotes',JSON.stringify(l));
   renderOS();updateOSStats();rQ();
-  toast('OS '+osNum+' criada em Obras / OS.');
+  toast(osTitle+' criada em Obras / OS.');
 }
 
 /* ===== Agenda ===== */
