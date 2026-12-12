@@ -985,6 +985,22 @@ function ask(m){return window.confirm(m)}
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const R$=n=>'R$ '+(Number(n)||0).toLocaleString('pt-BR',{minimumFractionDigits:2});
 const rd=k=>{try{return JSON.parse(lsGet(k)||'[]')||[]}catch(e){return []}};
+function extractSortSeq(str, fallbackN){
+  const m=String(str||'').match(/(\d+)/);
+  if(m)return parseInt(m[1],10);
+  return Number(fallbackN)||0;
+}
+function sortAscByTitle(arr, titleFn, seqFn){
+  return [...(arr||[])].sort((a,b)=>{
+    const ta=String(titleFn(a)||'').trim();
+    const tb=String(titleFn(b)||'').trim();
+    const sa=seqFn?Number(seqFn(a))||extractSortSeq(ta,0):extractSortSeq(ta,0);
+    const sb=seqFn?Number(seqFn(b))||extractSortSeq(tb,0):extractSortSeq(tb,0);
+    if(sa && sb && sa!==sb)return sa-sb;
+    return ta.localeCompare(tb,'pt-BR',{numeric:true,sensitivity:'base'});
+  });
+}
+
 const safeText=v=>String(v||'').trim();
 
 /* ===== Navigation ===== */
@@ -1436,7 +1452,7 @@ function saveOS(ev){
   const now=new Date().toISOString();
   const item={
     id:id||'os_'+Date.now(),
-    number:id?(readOS().find(x=>x.id===id)?.number||''):'OS-'+String(Date.now()).slice(-6),
+    number:id?(readOS().find(x=>x.id===id)?.number||''):'ANB-OS- '+String(nextDraftSeq(readEs(),readQ())).padStart(4,'0'),
     clientId,clientName:client.name,
     title:safeText(document.getElementById('osTitle').value),
     service:document.getElementById('osService').value,
@@ -1477,7 +1493,7 @@ function deleteOS(id){
 function renderOS(){
   const root=document.getElementById('osList');if(!root)return;
   const term=safeText(document.getElementById('osSearch')?.value).toLocaleLowerCase('pt-BR');
-  const all=readOS();
+  const all=sortAscByTitle(readOS(),o=>(o.number||'')+' '+(o.title||''),o=>o.seq);
   const filtered=all.filter(o=>[o.number,o.clientName,o.title,o.service,o.status,o.address].join(' ').toLocaleLowerCase('pt-BR').includes(term));
   document.getElementById('osCount').textContent=all.length+' ordem(ns) cadastrada(s)';
   root.replaceChildren();
@@ -1530,7 +1546,7 @@ function refreshTechOS(){
   const sel=document.getElementById('techOS');if(!sel)return;
   const current=sel.value;
   sel.innerHTML='<option value="">Selecione uma OS</option>';
-  readOS().forEach(o=>{
+  sortAscByTitle(readOS(),o=>(o.number||'')+' '+(o.title||''),o=>o.seq).forEach(o=>{
     const opt=document.createElement('option');
     opt.value=o.id;
     opt.textContent=o.number+' — '+o.clientName+' — '+o.title;
@@ -1677,7 +1693,7 @@ function saveQ(ev){
   updateActivity();
 }
 function rQ(){
-  const l=readQ(),cs=readClients(),root=document.getElementById('qList');
+  const l=sortAscByTitle(readQ(),o=>o.num,o=>o.n),cs=readClients(),root=document.getElementById('qList');
   document.getElementById('qCount').textContent=l.length+' registro(s)';
   root.innerHTML=l.length?l.map(o=>{
     const c=cs.find(x=>x.id===o.client);
@@ -2118,8 +2134,13 @@ function onRecipeOS(){
   const id=document.getElementById('mOS').value;
   const o=readOS().find(x=>x.id===id);
   document.getElementById('mClientName').value = o ? (o.clientName||'') : '';
-  if(o && !document.getElementById('mRecipeName').value){
-    document.getElementById('mRecipeName').value = 'Materiais — '+(o.title||o.number||'');
+  if(o){
+    const curVal=document.getElementById('mRecipeName').value.trim();
+    if(!curVal || /^Materiais\s*—/.test(curVal)){
+      const code=(o.number||'').trim();
+      const baseTitle=(o.title||'').trim();
+      document.getElementById('mRecipeName').value = baseTitle.startsWith(code) ? ('Materiais — '+baseTitle) : ('Materiais — '+[code,baseTitle].filter(Boolean).join(' — '));
+    }
   }
 }
 function resetRecipe(){
@@ -2133,7 +2154,7 @@ function resetRecipe(){
   showView('materiais');
 }
 function osOptsRecipe(){
-  return '<option value="">Selecione a OS do cliente</option>'+readOS().map(o=>
+  return '<option value="">Selecione a OS do cliente</option>'+sortAscByTitle(readOS(),o=>(o.number||'')+' '+(o.title||''),o=>o.seq).map(o=>
     `<option value="${E(o.id)}">${E(o.number)} — ${E(o.clientName)} — ${E(o.title||'')}</option>`
   ).join('');
 }
@@ -2152,7 +2173,7 @@ function saveRecipe(ev){
     osNumber: os.number,
     clientId: os.clientId,
     clientName: os.clientName,
-    title: safeText(document.getElementById('mRecipeName').value)||('Materiais — '+os.title),
+    title: safeText(document.getElementById('mRecipeName').value)||('Materiais — '+((os.title||'').startsWith(os.number||'')?os.title:[os.number,os.title].filter(Boolean).join(' — '))),
     status: document.getElementById('mStatus').value,
     notes: safeText(document.getElementById('mNotes').value),
     items: JSON.parse(JSON.stringify(items)),
@@ -2183,10 +2204,10 @@ function rM(){
   });
   const os=readOS();
   const term=(document.getElementById('mSearch')?.value||'').toLocaleLowerCase('pt-BR');
-  const filtered=l.filter(x=>{
+  const filtered=sortAscByTitle(l.filter(x=>{
     const blob=[x.title,x.clientName,x.osNumber,x.status,(x.items||[]).map(i=>i.n).join(' ')].join(' ').toLocaleLowerCase('pt-BR');
     return blob.includes(term);
-  });
+  }),x=>(x.osNumber||'')+' '+(x.title||''));
   const sel=document.getElementById('mOS');
   if(sel && !document.getElementById('mId').value){
     const cur=sel.value; sel.innerHTML=osOptsRecipe(); if(cur) sel.value=cur;
@@ -2752,7 +2773,7 @@ function saveEs(ev){
   toast('Salvo: '+o.num+' e gerado '+q.num+' na aba Orçamentos.');
 }
 function rEs(){
-  const l=readEs(),cs=readClients(),root=document.getElementById('esList');
+  const l=sortAscByTitle(readEs(),o=>o.num,o=>o.n),cs=readClients(),root=document.getElementById('esList');
   if(!root)return;
   document.getElementById('esCount').textContent=l.length+' esboço(s) salvo(s)';
   root.innerHTML=l.length?l.map(o=>{
