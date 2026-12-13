@@ -306,10 +306,10 @@ button{cursor:pointer}
                 <select id="orcValidity"><option>10 dias</option><option selected>15 dias</option><option>20 dias</option><option>30 dias</option></select>
               </div>
               <div class="field"><label for="orcPayment">Condição padrão</label>
-                <select id="orcPayment"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option></select>
+                <select id="orcPayment"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option><option>50% de Início, Restante na Conclusão</option></select>
               </div>
               <div class="field"><label for="orcMethod">Forma padrão</label>
-                <select id="orcMethod"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option></select>
+                <select id="orcMethod"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option><option>50% de Início, Restante na Conclusão</option></select>
               </div>
               <div class="field full"><label for="orcDateOnEdit">Data do orçamento ao editar</label>
                 <select id="orcDateOnEdit"><option value="manter">Manter a data de criação</option><option value="hoje">Atualizar para a data de hoje</option></select>
@@ -571,8 +571,8 @@ Suspensa</textarea>
                 <div class="field"><label>Cliente (opcional no esboço)</label><select id="esCli"></select></div>
                 <div class="field"><label>Serviço</label><select id="esService"><option>Drywall</option><option>Steel Frame</option><option>Forros</option><option>Divisórias</option><option>Isolamento acústico / térmico</option><option>Outro</option></select></div>
                 <div class="field"><label>Validade</label><select id="esVal"><option>10 dias</option><option selected>15 dias</option><option>20 dias</option><option>30 dias</option></select></div>
-                <div class="field"><label>Condição de pagamento</label><select id="esCond"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option></select></div>
-                <div class="field"><label>Forma de pagamento</label><select id="esMeth"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option></select></div>
+                <div class="field"><label>Condição de pagamento</label><select id="esCond"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option><option>50% de Início, Restante na Conclusão</option></select></div>
+                <div class="field"><label>Forma de pagamento</label><select id="esMeth"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option><option>50% de Início, Restante na Conclusão</option></select></div>
                 <div class="field full"><label>Modo de valor deste esboço</label><div class="actions" style="margin:0"><button type="button" class="btn ghost" id="esModeBtn" onclick="esModeToggle()">Modo: Pelos itens (tocar para trocar)</button></div></div>
                 <div class="field full" id="esFinalBox" hidden><label for="esFinal">Valor final (R$)</label><input id="esFinal" type="number" step="any" placeholder="Ex.: 3500" oninput="esT()"></div>
                 <div class="field full"><label id="esItemsLbl">Itens (descrição · un · qtd · valor unit.)</label><div id="esItems"></div><button type="button" class="btn ghost" onclick="addEsI()">＋ Item</button></div>
@@ -608,8 +608,8 @@ Suspensa</textarea>
               <div class="field"><label>Cliente *</label><select id="qClient" required></select></div>
               <div class="field"><label>Serviço</label><select id="qSvc"><option>Drywall</option><option>Steel Frame</option><option>Forros</option><option>Divisórias</option><option>Isolamento acústico / térmico</option><option>Outro</option></select></div>
               <div class="field"><label>Validade</label><select id="qVal"><option>10 dias</option><option selected>15 dias</option><option>20 dias</option><option>30 dias</option></select></div>
-              <div class="field"><label>Condição de pagamento</label><select id="qCond"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option></select></div>
-              <div class="field"><label>Forma de pagamento</label><select id="qMeth"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option></select></div>
+              <div class="field"><label>Condição de pagamento</label><select id="qCond"><option>À vista</option><option>Entrada + parcelas</option><option>A combinar</option><option>50% de Início, Restante na Conclusão</option></select></div>
+              <div class="field"><label>Forma de pagamento</label><select id="qMeth"><option>Pix</option><option>Transferência</option><option>Boleto</option><option>A combinar</option><option>50% de Início, Restante na Conclusão</option></select></div>
               <div class="field full"><label>Modo de valor deste orçamento</label><div class="actions" style="margin:0"><button type="button" class="btn ghost" id="qModeBtn" onclick="qModeToggle()">Modo: Pelos itens (tocar para trocar)</button></div></div>
               <div class="field full" id="qFinalBox" hidden><label for="qFinal">Valor final (R$)</label><input id="qFinal" type="number" step="any" placeholder="Ex.: 3500" oninput="qT()"></div>
               <div class="field full"><label id="qItemsLbl">Itens (descrição · un · qtd · valor unit.)</label><div id="qItems"></div><button type="button" class="btn ghost" onclick="addQI()">＋ Item</button></div>
