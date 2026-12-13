@@ -805,7 +805,7 @@ Suspensa</textarea>
 
 <section class="view" id="view-materiais">
       <div class="heading">
-        <div><h1>Receita de materiais</h1><p>Lista de materiais vinculada à obra (OS) e ao cliente.</p></div>
+        <div><h1>Receita de materiais</h1><p>Lista de materiais vinculada ao orçamento ou obra (OS) e ao cliente.</p></div>
         <button class="btn primary" type="button" onclick="resetRecipe()">＋ Nova receita</button>
       </div>
       <div class="stats">
@@ -817,17 +817,22 @@ Suspensa</textarea>
       <div class="client-layout">
         <article class="panel client-form-panel">
           <h2 id="recipeTitle">Nova receita de materiais</h2>
-          <p class="muted">Escolha a OS do cliente e monte a lista de materiais necessários para a obra.</p>
+          <p class="muted">Busque pelo Orçamento (mesmo antes de aprovar) ou selecione uma OS e monte a lista de materiais.</p>
           <form id="mForm" onsubmit="saveRecipe(event)">
             <input type="hidden" id="mId">
             <div class="fieldgrid">
               <div class="field full">
-                <label>Obra / OS * (vincula ao cliente)</label>
-                <select id="mOS" required onchange="onRecipeOS()"></select>
+                <label>Buscar Orçamento (pelo número, cliente ou serviço)</label>
+                <input id="mQuoteFilter" type="search" placeholder="Digite para filtrar orçamentos (ex.: 0004, Drywall, nome do cliente)..." oninput="filterQuoteOptsRecipe()" autocomplete="off" style="margin-bottom:6px">
+                <select id="mQuote" onchange="onRecipeQuote()"></select>
+              </div>
+              <div class="field full">
+                <label>Obra / OS (opcional — ou vinculada ao orçamento)</label>
+                <select id="mOS" onchange="onRecipeOS()"></select>
               </div>
               <div class="field full">
                 <label>Cliente (automático)</label>
-                <input id="mClientName" readonly placeholder="Selecione uma OS acima">
+                <input id="mClientName" readonly placeholder="Selecione um orçamento ou OS acima">
               </div>
               <div class="field">
                 <label>Nome da receita</label>
@@ -1816,6 +1821,16 @@ function genOS(o,l){
   };
   const a=readOS();a.unshift(os);writeOS(a);
   o.osId=os.id;lsSet('anb_v4_quotes',JSON.stringify(l));
+  const mats=readM();
+  let matUpdated=false;
+  mats.forEach(m=>{
+    if(m.quoteId===o.id && !m.osId){
+      m.osId=os.id;
+      m.osNumber=os.number;
+      matUpdated=true;
+    }
+  });
+  if(matUpdated){ W('anb_v4_mat',mats); rM(); }
   renderOS();updateOSStats();rQ();
   toast(osTitle+' criada em Obras / OS.');
 }
@@ -2130,17 +2145,73 @@ if(__mItems){
 if(__mItems) __mItems.addEventListener('click',e=>{
   if(e.target.dataset.mdel!==undefined){ mi.splice(+e.target.dataset.mdel,1); rMI(); }
 });
+function quoteOptsRecipe(filterTerm){
+  const cs=readClients();
+  const term=safeText(filterTerm).toLocaleLowerCase('pt-BR');
+  const qs=sortAscByTitle(readQ(),o=>o.num,o=>o.n).filter(o=>{
+    if(!term)return true;
+    const c=cs.find(x=>x.id===o.client);
+    const blob=[o.num,o.svc,o.status,c?c.name:''].join(' ').toLocaleLowerCase('pt-BR');
+    return blob.includes(term);
+  });
+  return '<option value="">Selecione um orçamento (opcional)</option>'+qs.map(o=>{
+    const c=cs.find(x=>x.id===o.client);
+    const cname=c?c.name:'Sem cliente';
+    return `<option value="${E(o.id)}">${E(o.num)} — ${E(cname)} — ${E(o.svc)} (${E(o.status)})</option>`;
+  }).join('');
+}
+function filterQuoteOptsRecipe(){
+  const sel=document.getElementById('mQuote');
+  if(!sel)return;
+  const cur=sel.value;
+  const term=document.getElementById('mQuoteFilter')?.value||'';
+  sel.innerHTML=quoteOptsRecipe(term);
+  if(cur && [...sel.options].some(op=>op.value===cur)) sel.value=cur;
+}
+function onRecipeQuote(){
+  const qId=document.getElementById('mQuote')?.value||'';
+  const q=readQ().find(x=>x.id===qId);
+  if(!q){
+    if(!document.getElementById('mOS')?.value) document.getElementById('mClientName').value='';
+    return;
+  }
+  const c=readClients().find(x=>x.id===q.client);
+  document.getElementById('mClientName').value = c ? (c.name||'') : '';
+  // If quote already has a linked OS, auto-select it too
+  const osSel=document.getElementById('mOS');
+  if(osSel){
+    const linkedOS=readOS().find(o=>o.id===q.osId || o.quoteId===q.id);
+    if(linkedOS) osSel.value=linkedOS.id;
+  }
+  const curVal=document.getElementById('mRecipeName').value.trim();
+  if(!curVal || /^Materiais\s*—/.test(curVal)){
+    const qNum=extractOrcCode(q.num,q.n);
+    const svc=safeText(q.svc);
+    const cname=c?safeText(c.name):'';
+    document.getElementById('mRecipeName').value = 'Materiais — '+[qNum,svc,cname].filter(Boolean).join(' — ');
+  }
+}
 function onRecipeOS(){
   const id=document.getElementById('mOS').value;
   const o=readOS().find(x=>x.id===id);
-  document.getElementById('mClientName').value = o ? (o.clientName||'') : '';
+  const qId=document.getElementById('mQuote')?.value||'';
+  const q=qId?readQ().find(x=>x.id===qId):null;
   if(o){
+    document.getElementById('mClientName').value = o.clientName||'';
+    if(o.quoteId && document.getElementById('mQuote') && !qId){
+      document.getElementById('mQuote').value=o.quoteId;
+    }
     const curVal=document.getElementById('mRecipeName').value.trim();
     if(!curVal || /^Materiais\s*—/.test(curVal)){
       const code=(o.number||'').trim();
       const baseTitle=(o.title||'').trim();
       document.getElementById('mRecipeName').value = baseTitle.startsWith(code) ? ('Materiais — '+baseTitle) : ('Materiais — '+[code,baseTitle].filter(Boolean).join(' — '));
     }
+  } else if(q){
+    const c=readClients().find(x=>x.id===q.client);
+    document.getElementById('mClientName').value = c ? (c.name||'') : '';
+  } else {
+    document.getElementById('mClientName').value = '';
   }
 }
 function resetRecipe(){
@@ -2148,32 +2219,45 @@ function resetRecipe(){
   document.getElementById('mId').value='';
   document.getElementById('recipeTitle').textContent='Nova receita de materiais';
   document.getElementById('mClientName').value='';
+  if(document.getElementById('mQuoteFilter')) document.getElementById('mQuoteFilter').value='';
   mi=[]; addMI(); addMI();
+  if(document.getElementById('mQuote')) document.getElementById('mQuote').innerHTML = quoteOptsRecipe('');
   document.getElementById('mOS').innerHTML = osOptsRecipe();
   mT();
   showView('materiais');
 }
 function osOptsRecipe(){
-  return '<option value="">Selecione a OS do cliente</option>'+sortAscByTitle(readOS(),o=>(o.number||'')+' '+(o.title||''),o=>o.seq).map(o=>
+  return '<option value="">Selecione a OS do cliente (opcional)</option>'+sortAscByTitle(readOS(),o=>(o.number||'')+' '+(o.title||''),o=>o.seq).map(o=>
     `<option value="${E(o.id)}">${E(o.number)} — ${E(o.clientName)} — ${E(o.title||'')}</option>`
   ).join('');
 }
 function saveRecipe(ev){
   ev.preventDefault();
-  const osId=document.getElementById('mOS').value;
-  const os=readOS().find(x=>x.id===osId);
-  if(!os){ toast('Selecione uma OS cadastrada.'); return; }
+  const quoteId=document.getElementById('mQuote')?.value||'';
+  const quote=quoteId?readQ().find(x=>x.id===quoteId):null;
+  const osId=document.getElementById('mOS')?.value||'';
+  const os=osId?readOS().find(x=>x.id===osId):null;
+  if(!quote && !os){ toast('Selecione um Orçamento ou uma OS cadastrada.'); return; }
   const items=mi.filter(x=>x.n && String(x.n).trim());
   if(!items.length){ toast('Adicione ao menos um material.'); return; }
   const id=document.getElementById('mId').value;
   const total=items.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
+  const qClient=quote?readClients().find(x=>x.id===quote.client):null;
+  const resolvedClientId=(os&&os.clientId)||(quote&&quote.client)||'';
+  const resolvedClientName=(os&&os.clientName)||(qClient&&qClient.name)||safeText(document.getElementById('mClientName').value)||'';
+  const quoteNum=quote?extractOrcCode(quote.num,quote.n):(os&&os.quoteNum||'');
+  const defaultTitle=quote
+    ? ('Materiais — '+[quoteNum,safeText(quote.svc),resolvedClientName].filter(Boolean).join(' — '))
+    : ('Materiais — '+((os.title||'').startsWith(os.number||'')?os.title:[os.number,os.title].filter(Boolean).join(' — ')));
   const rec={
     id: id||('rec_'+Date.now()),
-    osId: os.id,
-    osNumber: os.number,
-    clientId: os.clientId,
-    clientName: os.clientName,
-    title: safeText(document.getElementById('mRecipeName').value)||('Materiais — '+((os.title||'').startsWith(os.number||'')?os.title:[os.number,os.title].filter(Boolean).join(' — '))),
+    quoteId: quote?quote.id:(os&&os.quoteId||''),
+    quoteNumber: quoteNum,
+    osId: os?os.id:'',
+    osNumber: os?os.number:'',
+    clientId: resolvedClientId,
+    clientName: resolvedClientName,
+    title: safeText(document.getElementById('mRecipeName').value)||defaultTitle,
     status: document.getElementById('mStatus').value,
     notes: safeText(document.getElementById('mNotes').value),
     items: JSON.parse(JSON.stringify(items)),
@@ -2183,7 +2267,6 @@ function saveRecipe(ev){
   let l=readM();
   if(id){ l=l.map(x=>x.id===id?rec:x); }
   else { rec.createdAt=rec.updatedAt; l.unshift(rec); }
-  // support both old flat materials and new recipes: store as recipes array key
   W('anb_v4_mat', l);
   resetRecipe();
   rM();
@@ -2191,23 +2274,26 @@ function saveRecipe(ev){
   updateActivity();
 }
 function rM(){
-  // migrate: if old format (n,q,c without items), still show
   const raw=readM();
   const l=raw.map(x=>{
     if(x.items) return x;
-    // old single-item records
     return {
-      id:x.id, osId:x.os, osNumber:'', clientName:'', title:x.n,
+      id:x.id, osId:x.os, osNumber:'', quoteId:'', quoteNumber:'', clientName:'', title:x.n,
       status:'Rascunho', notes:'', items:[{n:x.n,u:x.u,q:x.q,c:x.c}],
       total:(x.q||0)*(x.c||0), legacy:true
     };
   });
   const os=readOS();
+  const qs=readQ();
   const term=(document.getElementById('mSearch')?.value||'').toLocaleLowerCase('pt-BR');
   const filtered=sortAscByTitle(l.filter(x=>{
-    const blob=[x.title,x.clientName,x.osNumber,x.status,(x.items||[]).map(i=>i.n).join(' ')].join(' ').toLocaleLowerCase('pt-BR');
+    const blob=[x.title,x.clientName,x.quoteNumber,x.osNumber,x.status,(x.items||[]).map(i=>i.n).join(' ')].join(' ').toLocaleLowerCase('pt-BR');
     return blob.includes(term);
-  }),x=>(x.osNumber||'')+' '+(x.title||''));
+  }),x=>(x.quoteNumber||x.osNumber||'')+' '+(x.title||''));
+  const qSel=document.getElementById('mQuote');
+  if(qSel && !document.getElementById('mId').value){
+    const curQ=qSel.value; qSel.innerHTML=quoteOptsRecipe(document.getElementById('mQuoteFilter')?.value||''); if(curQ) qSel.value=curQ;
+  }
   const sel=document.getElementById('mOS');
   if(sel && !document.getElementById('mId').value){
     const cur=sel.value; sel.innerHTML=osOptsRecipe(); if(cur) sel.value=cur;
@@ -2218,6 +2304,8 @@ function rM(){
   const root=document.getElementById('mList');
   root.innerHTML=filtered.length?filtered.map(x=>{
     const o=os.find(y=>y.id===x.osId);
+    const q=qs.find(y=>y.id===x.quoteId);
+    const codeBadge=[x.quoteNumber||(q?q.num:''), x.osNumber||(o?o.number:'')].filter(Boolean).join(' · ');
     const itens=(x.items||[]).slice(0,4).map(i=>`${E(i.q)} ${E(i.u)} ${E(i.n)}`).join(' · ');
     const more=(x.items||[]).length>4?` +${x.items.length-4}`:'';
     return `<article class="client-item" data-rid="${E(x.id)}">
@@ -2226,7 +2314,7 @@ function rM(){
         <span class="client-type">${R$(x.total||0)}</span>
       </div>
       <div class="client-meta">
-        <span>${E(x.osNumber|| (o?o.number:''))}</span>
+        ${codeBadge?`<span>${E(codeBadge)}</span>`:''}
         <span>${E(x.clientName|| (o?o.clientName:''))}</span>
         <span>${E(x.status||'')}</span>
       </div>
@@ -2236,7 +2324,7 @@ function rM(){
         <button type="button" class="danger" data-rd="${E(x.id)}">Excluir</button>
       </div>
     </article>`;
-  }).join(''):'<div class="client-empty">Nenhuma receita de materiais ainda. Selecione uma OS e monte a lista.</div>';
+  }).join(''):'<div class="client-empty">Nenhuma receita de materiais ainda. Busque um orçamento ou selecione uma OS e monte a lista.</div>';
 }
 const __mList=document.getElementById('mList'); if(__mList) __mList.addEventListener('click',e=>{
   const id=e.target.dataset.rd||e.target.dataset.re;
@@ -2249,12 +2337,20 @@ const __mList=document.getElementById('mList'); if(__mList) __mList.addEventList
   if(e.target.dataset.re){
     const x=readM().find(y=>y.id===id);
     if(!x) return;
-    // normalize
-    const rec=x.items?x:{id:x.id,osId:x.os,title:x.n,status:'Rascunho',notes:'',items:[{n:x.n,u:x.u,q:x.q,c:x.c}],total:(x.q||0)*(x.c||0)};
+    const rec=x.items?x:{id:x.id,osId:x.os,quoteId:'',title:x.n,status:'Rascunho',notes:'',items:[{n:x.n,u:x.u,q:x.q,c:x.c}],total:(x.q||0)*(x.c||0)};
     document.getElementById('mId').value=rec.id;
+    if(document.getElementById('mQuoteFilter')) document.getElementById('mQuoteFilter').value='';
+    if(document.getElementById('mQuote')){
+      document.getElementById('mQuote').innerHTML=quoteOptsRecipe('');
+      document.getElementById('mQuote').value=rec.quoteId||'';
+    }
     document.getElementById('mOS').innerHTML=osOptsRecipe();
     document.getElementById('mOS').value=rec.osId||'';
-    onRecipeOS();
+    document.getElementById('mClientName').value=rec.clientName||'';
+    if(!rec.clientName){
+      if(rec.quoteId) onRecipeQuote();
+      else if(rec.osId) onRecipeOS();
+    }
     document.getElementById('mRecipeName').value=rec.title||'';
     document.getElementById('mStatus').value=rec.status||'Rascunho';
     document.getElementById('mNotes').value=rec.notes||'';
