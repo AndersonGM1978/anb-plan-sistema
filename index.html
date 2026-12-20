@@ -4311,7 +4311,7 @@ function applyFont(){
   if(!l){l=document.createElement('link');l.id='uiFontLink';l.rel='stylesheet';document.head.appendChild(l)}
   l.href='https://fonts.googleapis.com/css2?'+fam+'&display=swap';
 }
-function setUiFont(v){const p=getPrefs();p.uiFont=v;persistPrefs(p);applyFont();
+function setUiFont(v){const p=getPrefs();p.uiFont=v;persistPrefs(p);applyFont();toast('Fonte do texto alterada.')}
 
 function applyThemeMode(mode){
   const m = mode === 'day' ? 'day' : 'night';
@@ -4345,8 +4345,7 @@ function setThemeMode(mode){
   applyThemeMode(m);
   toast(m === 'day' ? 'Tema Day ativado.' : 'Tema Night ativado.');
 }
-
-applyThemeMode(getPrefs().themeMode || 'night');toast('Fonte do texto alterada.')}
+applyThemeMode(getPrefs().themeMode || 'night');
 function setUiFontTitle(v){const p=getPrefs();p.uiFontTitle=v;persistPrefs(p);applyFont();toast('Fonte dos títulos alterada.')}
 applyFont();
 
