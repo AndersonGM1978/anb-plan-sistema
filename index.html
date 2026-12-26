@@ -2162,6 +2162,10 @@ Suspensa</textarea>
                 <button type="button" class="btn ghost" onclick="addMI()" style="margin-top:8px">＋ Item</button>
               </div>
               <div class="field full">
+                <label for="mMargin">Acréscimo / Margem sobre materiais (%)</label>
+                <input id="mMargin" type="number" step="any" placeholder="Ex.: 15 (deixe 0 ou vazio para não aplicar; use negativo para desconto)" oninput="mT()">
+              </div>
+              <div class="field full">
                 <label>Observações</label>
                 <textarea id="mNotes" rows="2" placeholder="Fornecedor preferido, prazo de entrega, etc."></textarea>
               </div>
@@ -2169,6 +2173,7 @@ Suspensa</textarea>
             <div class="stat" style="margin-top:12px">
               <div class="label">Total estimado desta receita</div>
               <div class="value" id="mFormTotal">R$ 0,00</div>
+              <small id="mFormSubInfo" class="muted" style="margin:4px 0 0;display:block"></small>
             </div>
             <div class="actions">
               <button class="btn primary" type="submit">Salvar receita</button>
@@ -3416,10 +3421,16 @@ function rMI(){
 }
 
 function mT(){
-  const t = mi.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
-  const a=document.getElementById('mFormTotal'); if(a) a.textContent=R$(t);
-  const b=document.getElementById('mCurTotal'); if(b) b.textContent=R$(t);
+  const sub = mi.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
+  const pct = parseFloat(document.getElementById('mMargin')?.value)||0;
+  const total = sub * (1 + pct/100);
+  const a=document.getElementById('mFormTotal'); if(a) a.textContent=R$(total);
+  const b=document.getElementById('mCurTotal'); if(b) b.textContent=R$(total);
   const c=document.getElementById('mLines'); if(c) c.textContent=mi.filter(x=>x.n.trim()).length;
+  const info=document.getElementById('mFormSubInfo');
+  if(info){
+    info.textContent = pct ? `Subtotal: ${R$(sub)} ${pct>0?'+':'-'} ${Math.abs(pct)}% (${R$(total - sub)})` : '';
+  }
 }
 const __mItems=document.getElementById('mItems');
 function __onMiField(e){
@@ -3544,7 +3555,9 @@ function saveRecipe(ev){
   const items=mi.filter(x=>x.n && String(x.n).trim());
   if(!items.length){ toast('Adicione ao menos um material.'); return; }
   const id=document.getElementById('mId').value;
-  const total=items.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
+  const subTotal=items.reduce((s,x)=>s+(parseFloat(x.q)||0)*(parseFloat(x.c)||0),0);
+  const margin=parseFloat(document.getElementById('mMargin')?.value)||0;
+  const total=subTotal*(1+margin/100);
   const qClient=quote?readClients().find(x=>x.id===quote.client):null;
   const resolvedClientId=(os&&os.clientId)||(quote&&quote.client)||'';
   const resolvedClientName=(os&&os.clientName)||(qClient&&qClient.name)||safeText(document.getElementById('mClientName').value)||'';
@@ -3564,6 +3577,8 @@ function saveRecipe(ev){
     status: document.getElementById('mStatus').value,
     notes: safeText(document.getElementById('mNotes').value),
     items: JSON.parse(JSON.stringify(items)),
+    subTotal,
+    margin,
     total,
     updatedAt: new Date().toISOString()
   };
@@ -3609,8 +3624,12 @@ function rM(){
     const o=os.find(y=>y.id===x.osId);
     const q=qs.find(y=>y.id===x.quoteId);
     const codeBadge=[x.quoteNumber||(q?q.num:''), x.osNumber||(o?o.number:'')].filter(Boolean).join(' · ');
-    const itens=(x.items||[]).slice(0,4).map(i=>`${E(i.q)} ${E(i.u)} ${E(i.n)}`).join(' · ');
-    const more=(x.items||[]).length>4?` +${x.items.length-4}`:'';
+    const pctTag = x.margin ? `<span style="color:var(--cyan)">${x.margin>0?'+':''}${x.margin}%</span>` : '';
+    const itensList = (x.items||[]).length
+      ? `<ul style="margin:6px 0 2px;padding-left:18px;display:grid;gap:3px;font-size:12.5px;color:var(--text)">` +
+        x.items.map(i=>`<li>${E(i.q)} ${E(i.u)} — ${E(i.n)}${i.c?` <span class="muted">(${R$(i.c)}/un)</span>`:''}</li>`).join('') +
+        `</ul>`
+      : '<div class="client-item-details">Nenhum item listado.</div>';
     return `<article class="client-item" data-rid="${E(x.id)}">
       <div class="client-item-top">
         <strong>${E(x.title||'Receita')}</strong>
@@ -3620,8 +3639,9 @@ function rM(){
         ${codeBadge?`<span>${E(codeBadge)}</span>`:''}
         <span>${E(x.clientName|| (o?o.clientName:''))}</span>
         <span>${E(x.status||'')}</span>
+        ${pctTag}
       </div>
-      <div class="client-item-details">${itens}${more}</div>
+      ${itensList}
       <div class="client-actions">
         <button type="button" data-re="${E(x.id)}">Editar</button>
         <button type="button" class="danger" data-rd="${E(x.id)}">Excluir</button>
@@ -3657,6 +3677,7 @@ const __mList=document.getElementById('mList'); if(__mList) __mList.addEventList
     document.getElementById('mRecipeName').value=rec.title||'';
     document.getElementById('mStatus').value=rec.status||'Rascunho';
     document.getElementById('mNotes').value=rec.notes||'';
+    if(document.getElementById('mMargin')) document.getElementById('mMargin').value=rec.margin||'';
     mi=JSON.parse(JSON.stringify(rec.items||[]));
     if(!mi.length) addMI();
     rMI();
