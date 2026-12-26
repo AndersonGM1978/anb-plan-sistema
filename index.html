@@ -315,8 +315,8 @@ html.theme-day .field input[type="date"], html.theme-day .field input[type="time
 .pdfpaper h1 { font-size: 22px; margin: 0; color: #0b4f80; }
 .pdfpaper table { width: 100%; border-collapse: collapse; margin: 12px 0; }
 .pdfpaper th { background: #0b2c4b; color: #fff; padding: 7px; text-align: left; font-size: 11px; }
-.pdfpaper td { padding: 7px; border-bottom: 1px solid #dde7f0; word-break: break-word; }
-.pdfpaper .r { text-align: right; white-space: nowrap; }
+.pdfpaper td { padding: 7px; border-bottom: 1px solid #dde7f0; word-break: break-word; vertical-align: middle; }
+.pdfpaper .r { text-align: right; white-space: nowrap; word-break: normal; }
 .pdfpaper .tot { font-size: 17px; font-weight: 700; color: #0b7f62; text-align: right; }
 
 .phgrid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
@@ -1426,8 +1426,8 @@ function showPDF(o){
         logo=document.getElementById('brandLogo').src||window.__defaultLogo||'',
         direto=o.modo==='direto',
         rows=o.items.map(x=>direto
-          ?`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td></tr>`
-          :`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td><td class="r">${R$(x.p)}</td><td class="r">${R$(qty(x)*(x.p||0))}</td></tr>`
+          ?`<tr><td>${E(x.d)}</td><td style="text-align:center;white-space:nowrap">${E(x.u)}</td><td style="text-align:center;white-space:nowrap">${qty(x)}</td></tr>`
+          :`<tr><td>${E(x.d)}</td><td style="text-align:center;white-space:nowrap">${E(x.u)}</td><td style="text-align:center;white-space:nowrap">${qty(x)}</td><td class="r" style="white-space:nowrap">${R$(x.p)}</td><td class="r" style="white-space:nowrap">${R$(qty(x)*(x.p||0))}</td></tr>`
         ).join(''),
         compMeta=[p.companyPhone,p.companyEmail,p.companyCity].filter(Boolean).map(E).join(' · '),
         cliMeta=[c.phone,c.city].filter(Boolean).map(E).join(' · '),
@@ -1452,8 +1452,13 @@ function showPDF(o){
       ${cliMeta?`<div style="color:#55687a;font-size:12px">${cliMeta}</div>`:''}
     </div>
     <div style="margin-bottom:12px"><b>Serviço:</b> ${E(o.svc||'-')}</div>
-    <table>
-      <tr><th>Descrição</th><th>Un</th><th>Qtd</th>${direto?'':'<th class="r">Unitário</th><th class="r">Subtotal</th>'}</tr>
+    <table style="table-layout:fixed;width:100%">
+      <tr>
+        <th>Descrição</th>
+        <th style="width:44px;text-align:center;white-space:nowrap">Un</th>
+        <th style="width:52px;text-align:center;white-space:nowrap">Qtd</th>
+        ${direto?'':'<th class="r" style="width:102px;white-space:nowrap">Unitário</th><th class="r" style="width:112px;white-space:nowrap">Subtotal</th>'}
+      </tr>
       ${rows}
     </table>
     <div class="tot" style="margin:12px 0 14px">TOTAL: ${R$(o.total)}</div>
