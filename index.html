@@ -273,12 +273,16 @@ html.theme-day .field input[type="date"], html.theme-day .field input[type="time
 .catgrp .client-list { padding: 0 12px 12px; }
 
 .irow { display: grid; grid-template-columns: minmax(180px, 1fr) 74px 78px 98px 38px; gap: 6px; margin-bottom: 7px; }
-.mirow { display: grid; grid-template-columns: minmax(180px, 1fr) 74px 80px 98px 38px; gap: 6px; margin-bottom: 7px; }
+.mirow { display: grid; grid-template-columns: minmax(0, 1fr) 68px 72px 86px 36px; gap: 6px; margin-bottom: 7px; width: 100%; max-width: 100%; align-items: center; }
+.mirow > *, .irow > *, #view-materiais .field, #view-materiais .fieldgrid > * { min-width: 0; max-width: 100%; }
+#view-materiais .panel { overflow: hidden; }
+#view-materiais #mItems { width: 100%; max-width: 100%; overflow-x: hidden; }
 .mirow-cat { grid-template-columns: 1.15fr 1.4fr 66px 72px 84px 38px !important; }
 .qdireto .irow { grid-template-columns: minmax(180px, 1fr) 74px 38px; }
 .qdireto .irow input[data-k=p] { display: none; }
 
-.mcpanel { border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--bg) 76%, rgba(6, 14, 28, 0.92)); padding: 14px; margin: 0 0 14px; }
+.mcpanel { border: 1px solid color-mix(in srgb, var(--cyan) 30%, var(--line)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--bg) 76%, rgba(6, 14, 28, 0.92)); padding: 14px; margin: 10px 0 14px; width: 100%; max-width: 100%; overflow: hidden; }
+#mcResults { max-height: 360px; overflow-y: auto; padding-right: 4px; margin-top: 6px; }
 .mcpanel[hidden] { display: none; }
 .mcchips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
 .mcchip { padding: 5px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 11.5px; font-weight: 600; }
@@ -443,6 +447,8 @@ body.anb-no-toast-pulse #toastBox { animation: none !important; }
   .fieldgrid { grid-template-columns: 1fr; }
   .irow { grid-template-columns: 74px 78px 98px 38px; }
   .irow input[data-k="d"] { grid-column: 1 / -1; min-height: 42px; }
+  .mirow { grid-template-columns: 68px 72px minmax(0, 1fr) 38px; }
+  .mirow input[data-k="n"] { grid-column: 1 / -1; min-height: 42px; }
   .qdireto .irow { grid-template-columns: 74px 38px; }
   .qdireto .irow input[data-k="d"] { grid-column: 1 / -1; }
   input, select, textarea { font-size: 16px !important; }
@@ -1529,7 +1535,27 @@ function rM(){const term=nzc(document.getElementById('mSearch')?.value||'');cons
 let mcCat='';
 function mcToggle(){const p=document.getElementById('mcPanel');p.hidden=!p.hidden;if(!p.hidden)mcRender()}
 document.getElementById('mcResults')?.addEventListener('click',e=>{const b=e.target.closest('[data-mc-add]');if(!b)return;const c=readCat().find(x=>x.id===b.dataset.mcAdd);if(!c)return;addMI(c.name,c.un,1,c.cost||'',c.id);toast('Adicionado.')});
-function mcRender(){const all=readCat(),t=nzc(document.getElementById('mcSearch')?.value||''),f=all.filter(c=>(!mcCat||c.category===mcCat)&&nzc(c.name).includes(t));document.getElementById('mcChips').innerHTML=['',...CATS].map(g=>`<button type="button" class="mcchip${mcCat===g?' on':''}" onclick="mcCat='${g}';mcRender()">${g||'Todas'}</button>`).join('');document.getElementById('mcResults').innerHTML=f.slice(0,30).map(c=>`<div class="mcrow"><div><b>${E(c.name)}</b><small>${E(c.un)} · ${R$(c.cost)}</small></div><button type="button" class="btn primary" data-mc-add="${E(c.id)}">＋</button></div>`).join('')}
+function mcRender(){
+  const all=readCat(),
+        t=nzc(document.getElementById('mcSearch')?.value||''),
+        f=all.filter(c=>(!mcCat||c.category===mcCat)&&(!t||nzc((c.name||'')+' '+(c.category||'')+' '+(c.supplier||'')).includes(t)));
+  const cats=Array.from(new Set([...CATS,...all.map(x=>x.category||'Outro')])).filter(Boolean);
+  document.getElementById('mcChips').innerHTML=['',...cats].map(g=>{
+    const cnt=g?all.filter(x=>(x.category||'Outro')===g).length:all.length;
+    return `<button type="button" class="mcchip${mcCat===g?' on':''}" onclick="mcCat='${E(g)}';mcRender()">${E(g||'Todas')} (${cnt})</button>`;
+  }).join('');
+  const resEl=document.getElementById('mcResults');
+  if(!resEl)return;
+  if(!f.length){resEl.innerHTML='<div class="client-empty" style="padding:14px">Nenhum material encontrado.</div>';return;}
+  if(!mcCat){
+    const groups={};
+    f.forEach(c=>{const g=c.category||'Outro';(groups[g]=groups[g]||[]).push(c);});
+    const order=Object.keys(groups).sort((a,b)=>{const ia=CATS.indexOf(a),ib=CATS.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'pt-BR');});
+    resEl.innerHTML=order.map(g=>`<div class="mcgrp"><h4>${E(g)} (${groups[g].length})</h4>${groups[g].map(c=>`<div class="mcrow"><div style="min-width:0"><b style="display:block;word-break:break-word">${E(c.name)}</b><small style="color:var(--muted)">${E(c.un)} · ${R$(c.cost)}${c.supplier?' · '+E(c.supplier):''}</small></div><button type="button" class="btn primary" style="flex-shrink:0" data-mc-add="${E(c.id)}">＋</button></div>`).join('')}</div>`).join('');
+  } else {
+    resEl.innerHTML=f.map(c=>`<div class="mcrow"><div style="min-width:0"><b style="display:block;word-break:break-word">${E(c.name)}</b><small style="color:var(--muted)">${E(c.un)} · ${R$(c.cost)}${c.supplier?' · '+E(c.supplier):''}</small></div><button type="button" class="btn primary" style="flex-shrink:0" data-mc-add="${E(c.id)}">＋</button></div>`).join('');
+  }
+}
 function impRun(){const lines=document.getElementById('impTxt').value.split(/\r?\n/).filter(Boolean);const cur=readCat();lines.forEach((l,i)=>{const c=l.split(';').map(x=>x.trim());if(c[0])cur.push({id:'mat_i'+Date.now()+'_'+i,name:c[0],un:c[1]||'un',cost:parseFloat(c[2])||0,category:c[3]||'Outro'})});writeCat(cur);renderCatMat();toast('Importado.')}
 
 function fromQ(){const o=readQ().find(x=>x.id===document.getElementById('fQuote').value);if(o){document.getElementById('fDesc').value='Orçamento '+o.num;document.getElementById('fVal').value=o.total;document.getElementById('fType').value='Receita'}}
