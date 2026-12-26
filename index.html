@@ -409,6 +409,19 @@ html.theme-day .lock-box {
 }
 html.theme-day #pdfPaper { background: #ffffff !important; color: #111111 !important; }
 
+/* FX controls inside #tab-fx */
+.fx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+.fx-box { border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 14px; background: rgba(255, 255, 255, 0.02); display: grid; gap: 10px; }
+.fx-check { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text); cursor: pointer; }
+.fx-check input { accent-color: var(--cyan); width: 16px; height: 16px; }
+.fx-range-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.fx-range-head b { color: var(--text); }
+.fx-tests { display: flex; flex-wrap: wrap; gap: 8px; }
+body.anb-motion-soft .anb-tab-enter { animation-duration: 120ms; }
+body.anb-motion-soft .anb-fx-success { animation-duration: 320ms; }
+body.anb-no-toast-pulse #toastBox { animation: none !important; }
+@media (max-width: 720px) { .fx-grid { grid-template-columns: 1fr; } }
+
 @media (max-width: 1500px) { .dk { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1050px) { .stats { grid-template-columns: repeat(2, 1fr); } .grid, .dg { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 900px) { .client-layout { grid-template-columns: 1fr; } .client-search { width: 100%; } }
@@ -652,12 +665,53 @@ html.theme-day #pdfPaper { background: #ffffff !important; color: #111111 !impor
           <div id="tab-fx" class="stab">
             <h2>Som e animações</h2>
             <p class="muted">Controle independente de áudio (Web Audio) e transições visuais (ANB_FX).</p>
-            <div class="field" style="margin-bottom:16px">
-              <label>Feedback sonoro e movimento</label>
+
+            <div class="field" style="margin-bottom:14px">
+              <label>Chaves principais</label>
               <div class="actions" style="margin:6px 0 0">
                 <button type="button" class="btn primary" id="btnFxSound" onclick="toggleFxSound()">🔊 Som: Ligado</button>
                 <button type="button" class="btn primary" id="btnFxMotion" onclick="toggleFxMotion()">✨ Animações: Ligadas</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('sync', document.getElementById('btnFxSound'))">Testar som</button>
+                <button type="button" class="btn ghost" onclick="resetFxDefaults()">Restaurar padrões</button>
+              </div>
+            </div>
+
+            <div class="fx-grid">
+              <div class="fx-box">
+                <strong>Controles de áudio</strong>
+                <div class="field">
+                  <div class="fx-range-head"><span>Volume geral</span><b id="fxVolumeVal">100%</b></div>
+                  <input type="range" id="fxVolume" min="0" max="100" step="5" value="100" oninput="setFxVolume(this.value)">
+                </div>
+                <div class="field">
+                  <label for="fxTimbre">Timbre</label>
+                  <select id="fxTimbre" onchange="setFxTimbre(this.value)">
+                    <option value="soft">Suave</option>
+                    <option value="standard" selected>Padrão</option>
+                    <option value="crisp">Técnico / Nítido</option>
+                  </select>
+                </div>
+                <label class="fx-check"><input type="checkbox" id="fxNavSound" checked onchange="setFxChannel('nav', this.checked)"> Sons de navegação (toque e abas)</label>
+                <label class="fx-check"><input type="checkbox" id="fxEventSound" checked onchange="setFxChannel('event', this.checked)"> Sons de evento (sucesso, erro e sync)</label>
+                <label class="fx-check"><input type="checkbox" id="fxPauseHidden" checked onchange="setFxPauseHidden(this.checked)"> Pausar áudio em segundo plano</label>
+                <div class="fx-tests">
+                  <button type="button" class="btn ghost" onclick="ANB_FX.micro('tap')">Toque</button>
+                  <button type="button" class="btn ghost" onclick="ANB_FX.status('success', this)">Sucesso</button>
+                  <button type="button" class="btn ghost" onclick="ANB_FX.status('error', this)">Erro</button>
+                  <button type="button" class="btn ghost" onclick="ANB_FX.status('sync', this)">Sync</button>
+                </div>
+              </div>
+
+              <div class="fx-box">
+                <strong>Controles de animação</strong>
+                <div class="field">
+                  <label for="fxMotionLevel">Intensidade das transições</label>
+                  <select id="fxMotionLevel" onchange="setFxMotionLevel(this.value)">
+                    <option value="soft">Leve</option>
+                    <option value="standard" selected>Padrão</option>
+                  </select>
+                </div>
+                <label class="fx-check"><input type="checkbox" id="fxToastPulse" checked onchange="setFxToastPulse(this.checked)"> Pulso visual nas notificações (toast)</label>
+                <p class="footnote" style="margin:0">Respeita automaticamente a redução de movimento do aparelho quando aplicável.</p>
               </div>
             </div>
           </div>
@@ -1051,89 +1105,210 @@ Suspensa</textarea></div>
 <script>
 /* ===== ANB_FX: Som Web Audio + Animações leves ===== */
 const ANB_FX = (() => {
-  const SOUND_KEY = 'anb_fx_sound_v1';
-  const MOTION_KEY = 'anb_fx_motion_v1';
-  let ctx = null;
-  const state = {
-    sound: localStorage.getItem(SOUND_KEY) !== '0',
-    motion: localStorage.getItem(MOTION_KEY) !== '0'
+  const KEY = 'anb_fx_cfg_v2';
+  const DEFAULTS = {
+    sound: true,
+    motion: true,
+    volume: 100,
+    timbre: 'standard',
+    navSound: true,
+    eventSound: true,
+    pauseHidden: true,
+    motionLevel: 'standard',
+    toastPulse: true
   };
-  function applyMotionClass(){ document.body.classList.toggle('anb-no-motion', !state.motion); }
+  let ctx = null;
+  let state = { ...DEFAULTS };
+
+  function loadCfg(){
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    const legacySound = localStorage.getItem('anb_fx_sound_v1');
+    const legacyMotion = localStorage.getItem('anb_fx_motion_v1');
+    state = {
+      ...DEFAULTS,
+      ...saved,
+      sound: saved.sound !== undefined ? Boolean(saved.sound) : (legacySound !== '0'),
+      motion: saved.motion !== undefined ? Boolean(saved.motion) : (legacyMotion !== '0')
+    };
+  }
+
+  function saveCfg(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function applyClasses(){
+    document.body.classList.toggle('anb-no-motion', !state.motion);
+    document.body.classList.toggle('anb-motion-soft', state.motion && state.motionLevel === 'soft');
+    document.body.classList.toggle('anb-no-toast-pulse', !state.toastPulse);
+  }
+
+  function syncUI(){
+    const bs = document.getElementById('btnFxSound');
+    const bm = document.getElementById('btnFxMotion');
+    if (bs) {
+      bs.textContent = state.sound ? '🔊 Som: Ligado' : '🔇 Som: Desligado';
+      bs.className = 'btn ' + (state.sound ? 'primary' : 'ghost');
+    }
+    if (bm) {
+      bm.textContent = state.motion ? '✨ Animações: Ligadas' : '⏸ Animações: Desligadas';
+      bm.className = 'btn ' + (state.motion ? 'primary' : 'ghost');
+    }
+    const vol = document.getElementById('fxVolume');
+    const volLbl = document.getElementById('fxVolumeVal');
+    if (vol) vol.value = String(state.volume);
+    if (volLbl) volLbl.textContent = state.volume + '%';
+    const timbre = document.getElementById('fxTimbre');
+    if (timbre) timbre.value = state.timbre;
+    const nav = document.getElementById('fxNavSound');
+    if (nav) nav.checked = state.navSound;
+    const ev = document.getElementById('fxEventSound');
+    if (ev) ev.checked = state.eventSound;
+    const hid = document.getElementById('fxPauseHidden');
+    if (hid) hid.checked = state.pauseHidden;
+    const lvl = document.getElementById('fxMotionLevel');
+    if (lvl) lvl.value = state.motionLevel;
+    const tp = document.getElementById('fxToastPulse');
+    if (tp) tp.checked = state.toastPulse;
+  }
+
+  function canPlay(category){
+    if (!state.sound || state.volume <= 0) return false;
+    if (state.pauseHidden && document.hidden) return false;
+    if (category === 'nav') return state.navSound;
+    if (category === 'event') return state.eventSound;
+    return true;
+  }
+
   function getCtx(){
-    if(!state.sound) return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if(!AudioCtx) return null;
-    if(!ctx) ctx = new AudioCtx();
+    if (!AudioCtx) return null;
+    if (!ctx) ctx = new AudioCtx();
     return ctx;
   }
+
   function unlock(){
     const audio = getCtx();
-    if(!audio) return Promise.resolve(null);
-    if(audio.state === 'suspended'){
+    if (!audio) return Promise.resolve(null);
+    if (audio.state === 'suspended') {
       return audio.resume().then(() => audio).catch(() => null);
     }
     return Promise.resolve(audio);
   }
-  function scheduleTone(audio, freq, ms, type='sine', peak=0.075, delay=0){
-    const t0 = audio.currentTime + delay/1000, t1 = t0 + ms/1000;
-    const osc = audio.createOscillator(), gain = audio.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t0);
+
+  function timbreProfile(){
+    if (state.timbre === 'soft') return { wave: 'sine', gainScale: 0.65, durScale: 1.15, pitch: 0.94 };
+    if (state.timbre === 'crisp') return { wave: 'square', gainScale: 0.55, durScale: 0.85, pitch: 1.06 };
+    return { wave: 'triangle', gainScale: 1, durScale: 1, pitch: 1 };
+  }
+
+  function scheduleTone(audio, freq, ms, type, peak, delay){
+    const prof = timbreProfile();
+    const master = (state.volume / 100) * prof.gainScale;
+    if (master <= 0.001) return;
+    const t0 = audio.currentTime + delay / 1000;
+    const t1 = t0 + (ms * prof.durScale) / 1000;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = type || prof.wave;
+    osc.frequency.setValueAtTime(freq * prof.pitch, t0);
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(peak, t0 + 0.012);
+    gain.gain.linearRampToValueAtTime(Math.min(0.25, peak * master), t0 + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t1);
     osc.connect(gain);
     gain.connect(audio.destination);
     osc.start(t0);
     osc.stop(t1 + 0.03);
   }
+
   function playSound(ev){
-    if(!state.sound) return;
+    const isNav = ev === 'tap' || ev === 'tab';
+    if (!canPlay(isNav ? 'nav' : 'event')) return;
+    const wave = timbreProfile().wave;
     unlock().then(audio => {
-      if(!audio || audio.state !== 'running') return;
-      if(ev==='tap') scheduleTone(audio, 540, 55, 'triangle', 0.055, 0);
-      else if(ev==='tab') scheduleTone(audio, 640, 70, 'sine', 0.06, 0);
-      else if(ev==='success'){ scheduleTone(audio, 660, 95, 'sine', 0.075, 0); scheduleTone(audio, 880, 145, 'sine', 0.085, 95); }
-      else if(ev==='sync'){ scheduleTone(audio, 587, 75, 'triangle', 0.07, 0); scheduleTone(audio, 784, 75, 'triangle', 0.07, 80); scheduleTone(audio, 1046, 130, 'triangle', 0.08, 160); }
-      else if(ev==='error'){ scheduleTone(audio, 240, 120, 'sawtooth', 0.065, 0); scheduleTone(audio, 190, 150, 'sawtooth', 0.065, 125); }
+      if (!audio || audio.state !== 'running') return;
+      if (ev === 'tap') scheduleTone(audio, 540, 55, wave, 0.055, 0);
+      else if (ev === 'tab') scheduleTone(audio, 640, 70, 'sine', 0.06, 0);
+      else if (ev === 'success') {
+        scheduleTone(audio, 660, 95, 'sine', 0.075, 0);
+        scheduleTone(audio, 880, 145, 'sine', 0.085, 95);
+      } else if (ev === 'sync') {
+        scheduleTone(audio, 587, 75, wave, 0.07, 0);
+        scheduleTone(audio, 784, 75, wave, 0.07, 80);
+        scheduleTone(audio, 1046, 130, wave, 0.08, 160);
+      } else if (ev === 'error') {
+        scheduleTone(audio, 240, 120, 'sawtooth', 0.065, 0);
+        scheduleTone(audio, 190, 150, 'sawtooth', 0.065, 125);
+      }
     });
   }
+
   function pulseClass(el, cls, ms){
-    if(!el || !state.motion) return;
-    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
-    setTimeout(()=>el.classList.remove(cls), ms);
+    if (!el || !state.motion) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), ms);
   }
-  function micro(ev, el=null){ playSound(ev); if(ev==='tab'&&el) pulseClass(el,'anb-tab-enter',220); }
-  function status(kind, el=null){
+
+  function micro(ev, el = null){
+    playSound(ev);
+    if (ev === 'tab' && el) pulseClass(el, 'anb-tab-enter', 220);
+  }
+
+  function status(kind, el = null){
     playSound(kind);
-    if(!el) return;
-    if(kind==='success'||kind==='sync') pulseClass(el,'anb-fx-success',560);
-    else if(kind==='error') pulseClass(el,'anb-fx-error',300);
+    if (!el) return;
+    if (kind === 'success' || kind === 'sync') pulseClass(el, 'anb-fx-success', 560);
+    else if (kind === 'error') pulseClass(el, 'anb-fx-error', 300);
   }
-  function syncButtons(){
-    const bs = document.getElementById('btnFxSound');
-    const bm = document.getElementById('btnFxMotion');
-    if(bs){ bs.textContent = state.sound ? '🔊 Som: Ligado' : '🔇 Som: Desligado'; bs.className = 'btn ' + (state.sound ? 'primary' : 'ghost'); }
-    if(bm){ bm.textContent = state.motion ? '✨ Animações: Ligadas' : '⏸ Animações: Desligadas'; bm.className = 'btn ' + (state.motion ? 'primary' : 'ghost'); }
+
+  function update(patch, playPreview = false){
+    state = { ...state, ...patch };
+    saveCfg();
+    applyClasses();
+    syncUI();
+    if (playPreview) playSound('tap');
   }
-  function setSound(v){ state.sound = Boolean(v); localStorage.setItem(SOUND_KEY, state.sound?'1':'0'); syncButtons(); if(state.sound) micro('tap'); }
-  function setMotion(v){ state.motion = Boolean(v); localStorage.setItem(MOTION_KEY, state.motion?'1':'0'); applyMotionClass(); syncButtons(); }
+
+  function resetDefaults(){
+    state = { ...DEFAULTS };
+    saveCfg();
+    applyClasses();
+    syncUI();
+    playSound('sync');
+  }
+
   function init(){
-    applyMotionClass(); syncButtons();
-    const firstUnlock = () => { unlock(); window.removeEventListener('pointerdown', firstUnlock); window.removeEventListener('keydown', firstUnlock); };
-    window.addEventListener('pointerdown', firstUnlock, {passive:true});
-    window.addEventListener('keydown', firstUnlock, {passive:true});
+    loadCfg();
+    applyClasses();
+    syncUI();
+    const firstUnlock = () => {
+      unlock();
+      window.removeEventListener('pointerdown', firstUnlock);
+      window.removeEventListener('keydown', firstUnlock);
+    };
+    window.addEventListener('pointerdown', firstUnlock, { passive: true });
+    window.addEventListener('keydown', firstUnlock, { passive: true });
     document.addEventListener('pointerdown', e => {
       const btn = e.target.closest('button, [role="button"], .btn');
-      if(!btn) return;
+      if (!btn) return;
       btn.classList.add('anb-btn-press');
-      if(!btn.dataset.noTapSound) playSound('tap');
-    }, {passive:true});
+      if (!btn.dataset.noTapSound) playSound('tap');
+    }, { passive: true });
   }
-  return { init, micro, status, setSound, setMotion, unlock, getState:()=>({...state}) };
+
+  return { init, micro, status, update, resetDefaults, unlock, getState: () => ({ ...state }) };
 })();
-function toggleFxSound(){ ANB_FX.setSound(!ANB_FX.getState().sound); }
-function toggleFxMotion(){ ANB_FX.setMotion(!ANB_FX.getState().motion); }
+function toggleFxSound(){ const s = ANB_FX.getState(); ANB_FX.update({ sound: !s.sound }, !s.sound); }
+function toggleFxMotion(){ const s = ANB_FX.getState(); ANB_FX.update({ motion: !s.motion }); }
+function setFxVolume(v){ ANB_FX.update({ volume: Math.max(0, Math.min(100, Number(v) || 0)) }, true); }
+function setFxTimbre(v){ ANB_FX.update({ timbre: v }, true); }
+function setFxChannel(ch, on){ ANB_FX.update(ch === 'nav' ? { navSound: !!on } : { eventSound: !!on }, on); }
+function setFxPauseHidden(on){ ANB_FX.update({ pauseHidden: !!on }); }
+function setFxMotionLevel(v){ ANB_FX.update({ motionLevel: v }); }
+function setFxToastPulse(on){ ANB_FX.update({ toastPulse: !!on }); }
+function resetFxDefaults(){ ANB_FX.resetDefaults(); if (typeof toast === 'function') toast('Padrões de som e animação restaurados.'); }
 
 /* ===== Storage & helpers ===== */
 const __mem={};
