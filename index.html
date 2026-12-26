@@ -84,62 +84,30 @@ button { cursor: pointer; touch-action: manipulation; }
   font-variant-numeric: tabular-nums;
 }
 
-/* ANB_FX: Animações de microinteração, entrada e status */
+/* ANB_FX: Animações de microinteração e status */
 @keyframes anbTabIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-@keyframes anbSlideLeftIn {
-  from { opacity: 0; transform: translateX(14px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-@keyframes anbZoomIn {
-  from { opacity: 0; transform: scale(0.965); }
-  to   { opacity: 1; transform: scale(1); }
-}
 @keyframes anbPulseSuccess {
-  0%   { box-shadow: 0 0 0 0 rgba(18, 201, 154, 0.58); }
-  100% { box-shadow: 0 0 0 14px rgba(18, 201, 154, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(18, 201, 154, 0.55); }
+  100% { box-shadow: 0 0 0 12px rgba(18, 201, 154, 0); }
 }
 @keyframes anbShakeError {
   0%, 100% { transform: translateX(0); }
-  22%      { transform: translateX(-6px); }
-  45%      { transform: translateX(6px); }
-  70%      { transform: translateX(-4px); }
-  88%      { transform: translateX(3px); }
+  25%      { transform: translateX(-5px); }
+  75%      { transform: translateX(5px); }
 }
-@keyframes anbPop {
-  0%   { transform: scale(0.92); opacity: 0.7; }
-  65%  { transform: scale(1.04); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-@keyframes anbFloatSoft {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-3px); }
-}
-
-.anb-tab-enter { animation: anbTabIn 210ms var(--ease) both; }
-.anb-slide-enter { animation: anbSlideLeftIn 230ms var(--ease) both; }
-.anb-zoom-enter { animation: anbZoomIn 210ms var(--ease) both; }
-.anb-fx-success { animation: anbPulseSuccess 560ms var(--ease); }
-.anb-fx-error { animation: anbShakeError 320ms ease-in-out; }
-.anb-fx-pop { animation: anbPop 260ms var(--ease); }
-.anb-fx-float { animation: anbFloatSoft 2.8s ease-in-out infinite; }
+.anb-tab-enter { animation: anbTabIn 190ms var(--ease) both; }
+.anb-fx-success { animation: anbPulseSuccess 520ms var(--ease); }
+.anb-fx-error { animation: anbShakeError 260ms ease-in-out; }
 .anb-btn-press { transition: transform 110ms var(--ease), opacity 140ms ease; }
-.anb-btn-press:active { transform: scale(0.965); }
-
-body.anb-anim-slide .anb-tab-enter { animation-name: anbSlideLeftIn; }
-body.anb-anim-zoom .anb-tab-enter { animation-name: anbZoomIn; }
-body.anb-anim-minimal .anb-tab-enter,
-body.anb-anim-minimal .anb-slide-enter,
-body.anb-anim-minimal .anb-zoom-enter { animation-duration: 90ms; }
-body.anb-anim-minimal .anb-fx-float { animation: none; }
+.anb-btn-press:active { transform: scale(0.97); }
 
 body.anb-no-motion *,
 body.anb-no-motion *::before,
 body.anb-no-motion *::after {
   animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
 }
 
@@ -683,60 +651,17 @@ html.theme-day #pdfPaper { background: #ffffff !important; color: #111111 !impor
 
           <div id="tab-fx" class="stab">
             <h2>Som e animações</h2>
-            <p class="muted">Controle independente de áudio (Web Audio), estilo de transição e intensidade visual (ANB_FX).</p>
+            <p class="muted">Controle independente de áudio (Web Audio) e transições visuais (ANB_FX).</p>
             <div class="field" style="margin-bottom:16px">
               <label>Feedback sonoro e movimento</label>
               <div class="actions" style="margin:6px 0 0">
                 <button type="button" class="btn primary" id="btnFxSound" onclick="toggleFxSound()">🔊 Som: Ligado</button>
                 <button type="button" class="btn primary" id="btnFxMotion" onclick="toggleFxMotion()">✨ Animações: Ligadas</button>
-              </div>
-            </div>
-            <div class="fieldgrid">
-              <div class="field">
-                <label for="fxSoundPack">Pack de sons</label>
-                <select id="fxSoundPack" onchange="setFxSoundPack(this.value)">
-                  <option value="suave">Suave (padrão)</option>
-                  <option value="tecnico">Técnico / HUD</option>
-                  <option value="mecanico">Mecânico / Click</option>
-                  <option value="minimal">Minimal</option>
-                  <option value="retro">Retrô / 8-bit</option>
-                  <option value="organico">Orgânico / Madeira</option>
-                  <option value="cristal">Cristal / Sino</option>
-                  <option value="industrial">Industrial / Obra</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="fxAnimStyle">Estilo de transição</label>
-                <select id="fxAnimStyle" onchange="setFxAnimStyle(this.value)">
-                  <option value="suave">Suave (vertical)</option>
-                  <option value="slide">Deslize lateral</option>
-                  <option value="zoom">Zoom sutil</option>
-                  <option value="minimal">Rápido / mínimo</option>
-                </select>
-              </div>
-              <div class="field full">
-                <label for="fxVolume">Volume do áudio (<span id="fxVolumeLbl">75%</span>)</label>
-                <input id="fxVolume" type="range" min="10" max="100" step="5" value="75" oninput="setFxVolume(this.value)">
-              </div>
-            </div>
-            <div class="field" style="margin-top:16px">
-              <label>Prévia de sons e animações</label>
-              <div class="actions" style="margin:6px 0 0">
-                <button type="button" class="btn ghost" onclick="ANB_FX.micro('tap', this)">Toque</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.micro('tab', this)">Troca</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('success', this)">Sucesso</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('error', this)">Alerta/Erro</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('sync', this)">Sincronia</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('notify', this)">Aviso</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('delete', this)">Excluir</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('unlock', this)">Desbloqueio</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('save', this)">Salvar</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('export', this)">Exportar</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('warning', this)">Aviso duplo</button>
-                <button type="button" class="btn ghost" onclick="ANB_FX.status('chime', this)">Acorde</button>
+                <button type="button" class="btn ghost" onclick="ANB_FX.status('sync', document.getElementById('btnFxSound'))">Testar som</button>
               </div>
             </div>
           </div>
+
           <div id="tab-servicos" class="stab">
             <h2>Catálogo de serviços</h2>
             <div class="field"><label>Serviços (um por linha)</label><textarea id="svcList" rows="8"></textarea></div>
@@ -1124,28 +1049,16 @@ Suspensa</textarea></div>
 </div>
 
 <script>
-/* ===== ANB_FX: Som Web Audio + Animações configuráveis ===== */
+/* ===== ANB_FX: Som Web Audio + Animações leves ===== */
 const ANB_FX = (() => {
   const SOUND_KEY = 'anb_fx_sound_v1';
   const MOTION_KEY = 'anb_fx_motion_v1';
-  const PACK_KEY = 'anb_fx_pack_v1';
-  const STYLE_KEY = 'anb_fx_style_v1';
-  const VOL_KEY = 'anb_fx_vol_v1';
   let ctx = null;
   const state = {
     sound: localStorage.getItem(SOUND_KEY) !== '0',
-    motion: localStorage.getItem(MOTION_KEY) !== '0',
-    pack: localStorage.getItem(PACK_KEY) || 'suave',
-    style: localStorage.getItem(STYLE_KEY) || 'suave',
-    volume: Math.min(1, Math.max(0.1, (Number(localStorage.getItem(VOL_KEY)) || 75) / 100))
+    motion: localStorage.getItem(MOTION_KEY) !== '0'
   };
-  function applyMotionClass(){
-    document.body.classList.toggle('anb-no-motion', !state.motion);
-    document.body.classList.remove('anb-anim-slide', 'anb-anim-zoom', 'anb-anim-minimal');
-    if(state.motion && state.style && state.style !== 'suave'){
-      document.body.classList.add('anb-anim-' + state.style);
-    }
-  }
+  function applyMotionClass(){ document.body.classList.toggle('anb-no-motion', !state.motion); }
   function getCtx(){
     if(!state.sound) return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1161,109 +1074,28 @@ const ANB_FX = (() => {
     }
     return Promise.resolve(audio);
   }
-  function scheduleTone(audio, freq, ms, type='sine', peak=0.075, delay=0, opts={}){
+  function scheduleTone(audio, freq, ms, type='sine', peak=0.075, delay=0){
     const t0 = audio.currentTime + delay/1000, t1 = t0 + ms/1000;
     const osc = audio.createOscillator(), gain = audio.createGain();
-    const scaledPeak = Math.max(0.004, peak * state.volume);
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
-    if(opts.slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.slideTo), t1);
-    const attack = Math.min(0.04, (opts.attackMs || 10) / 1000);
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(scaledPeak, t0 + attack);
+    gain.gain.linearRampToValueAtTime(peak, t0 + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, t1);
-    let node = osc;
-    if(opts.filterFreq){
-      const biq = audio.createBiquadFilter();
-      biq.type = opts.filterType || 'lowpass';
-      biq.frequency.setValueAtTime(opts.filterFreq, t0);
-      if(opts.q) biq.Q.setValueAtTime(opts.q, t0);
-      osc.connect(biq);
-      node = biq;
-    }
-    node.connect(gain);
+    osc.connect(gain);
     gain.connect(audio.destination);
     osc.start(t0);
-    osc.stop(t1 + 0.035);
-  }
-  function scheduleNoise(audio, ms, peak=0.04, delay=0, filterFreq=1400){
-    const len = Math.max(64, Math.floor(audio.sampleRate * (ms / 1000)));
-    const buf = audio.createBuffer(1, len, audio.sampleRate);
-    const data = buf.getChannelData(0);
-    for(let i=0;i<len;i++) data[i] = (Math.random()*2 - 1) * Math.exp(-i / (len * 0.45));
-    const srcNode = audio.createBufferSource();
-    srcNode.buffer = buf;
-    const flt = audio.createBiquadFilter();
-    flt.type = 'bandpass';
-    flt.frequency.setValueAtTime(filterFreq, audio.currentTime + delay/1000);
-    flt.Q.setValueAtTime(1.4, audio.currentTime + delay/1000);
-    const gain = audio.createGain();
-    const t0 = audio.currentTime + delay/1000;
-    gain.gain.setValueAtTime(Math.max(0.003, peak * state.volume), t0);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + ms/1000);
-    srcNode.connect(flt); flt.connect(gain); gain.connect(audio.destination);
-    srcNode.start(t0);
+    osc.stop(t1 + 0.03);
   }
   function playSound(ev){
     if(!state.sound) return;
     unlock().then(audio => {
       if(!audio || audio.state !== 'running') return;
-      const p = state.pack;
-      const pitch = p==='minimal' ? 0.85 : (p==='tecnico' ? 1.12 : (p==='retro' ? 1.05 : 1));
-      const packMap = {
-        suave:      { tap:'triangle', main:'sine',     alt:'triangle', flt:2400 },
-        tecnico:    { tap:'sawtooth', main:'triangle', alt:'sine',     flt:3600 },
-        mecanico:   { tap:'square',   main:'triangle', alt:'square',   flt:2800 },
-        minimal:    { tap:'sine',     main:'sine',     alt:'sine',     flt:1500 },
-        retro:      { tap:'square',   main:'square',   alt:'triangle', flt:3200 },
-        organico:   { tap:'sine',     main:'triangle', alt:'sine',     flt:1150 },
-        cristal:    { tap:'sine',     main:'sine',     alt:'triangle', flt:5200 },
-        industrial: { tap:'sawtooth', main:'square',   alt:'triangle', flt:1450 }
-      };
-      const cfg = packMap[p] || packMap.suave;
-      const tOpts = { filterFreq: cfg.flt, q: p==='cristal'?2.2:1.1 };
-
-      if(ev==='tap'){
-        scheduleTone(audio, 540*pitch, p==='mecanico'?26:52, cfg.tap, p==='mecanico'?0.036:0.05, 0, tOpts);
-        if(p==='mecanico' || p==='industrial') scheduleNoise(audio, 22, 0.045, 0, p==='industrial'?950:2200);
-        if(p==='organico') scheduleTone(audio, 310, 65, 'sine', 0.055, 0, { slideTo: 420, filterFreq: 900 });
-      } else if(ev==='tab'){
-        scheduleTone(audio, 640*pitch, 72, cfg.main, 0.058, 0, tOpts);
-        if(p==='tecnico') scheduleTone(audio, 960, 48, 'sine', 0.035, 48, tOpts);
-        if(p==='retro') scheduleTone(audio, 880, 60, 'square', 0.035, 62, tOpts);
-        if(p==='cristal') scheduleTone(audio, 1280, 140, 'sine', 0.04, 55, tOpts);
-      } else if(ev==='save'){
-        scheduleTone(audio, 523*pitch, 85, cfg.main, 0.068, 0, tOpts);
-        scheduleTone(audio, 784*pitch, 130, cfg.alt, 0.072, 85, tOpts);
-        if(p==='industrial') scheduleNoise(audio, 45, 0.05, 0, 1200);
-      } else if(ev==='export'){
-        scheduleTone(audio, 587*pitch, 70, cfg.main, 0.06, 0, tOpts);
-        scheduleTone(audio, 880*pitch, 70, cfg.main, 0.065, 75, tOpts);
-        scheduleTone(audio, 1174*pitch, 150, cfg.alt, 0.07, 150, tOpts);
-      } else if(ev==='success'){
-        scheduleTone(audio, 660*pitch, 95, cfg.main, 0.075, 0, tOpts);
-        scheduleTone(audio, 880*pitch, 145, cfg.alt, 0.085, 95, tOpts);
-        if(p==='tecnico'||p==='cristal') scheduleTone(audio, 1318, 180, 'sine', 0.055, 190, tOpts);
-        if(p==='retro') scheduleTone(audio, 1046, 120, 'square', 0.045, 185, tOpts);
-      } else if(ev==='sync'){
-        [587, 784, 1046].forEach((f, idx) => scheduleTone(audio, f*pitch, idx===2?140:72, cfg.alt, 0.068, idx*78, tOpts));
-      } else if(ev==='error'){
-        scheduleTone(audio, 240, 125, 'sawtooth', 0.065, 0, { slideTo: 185, filterFreq: 1100 });
-        scheduleTone(audio, 180, 160, 'sawtooth', 0.065, 130, { slideTo: 135, filterFreq: 900 });
-        if(p==='industrial') scheduleNoise(audio, 120, 0.055, 20, 650);
-      } else if(ev==='warning'){
-        [620, 520, 620].forEach((f, idx) => scheduleTone(audio, f*pitch, 80, p==='retro'?'square':'triangle', 0.062, idx*95, tOpts));
-      } else if(ev==='notify'){
-        scheduleTone(audio, 740*pitch, 75, cfg.main, 0.062, 0, tOpts);
-        scheduleTone(audio, 740*pitch, 105, cfg.main, 0.062, 135, tOpts);
-      } else if(ev==='delete'){
-        scheduleTone(audio, 380*pitch, 95, cfg.alt, 0.062, 0, { slideTo: 190, filterFreq: 1200 });
-        if(p==='industrial'||p==='mecanico') scheduleNoise(audio, 75, 0.045, 0, 800);
-      } else if(ev==='unlock'){
-        [523, 659, 784, 1046].forEach((f, idx) => scheduleTone(audio, f*pitch, idx===3?170:75, cfg.main, 0.072, idx*75, tOpts));
-      } else if(ev==='chime'){
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => scheduleTone(audio, f*pitch, 240, p==='organico'?'triangle':'sine', 0.052, idx*42, { filterFreq: 4200, attackMs: 18 }));
-      }
+      if(ev==='tap') scheduleTone(audio, 540, 55, 'triangle', 0.055, 0);
+      else if(ev==='tab') scheduleTone(audio, 640, 70, 'sine', 0.06, 0);
+      else if(ev==='success'){ scheduleTone(audio, 660, 95, 'sine', 0.075, 0); scheduleTone(audio, 880, 145, 'sine', 0.085, 95); }
+      else if(ev==='sync'){ scheduleTone(audio, 587, 75, 'triangle', 0.07, 0); scheduleTone(audio, 784, 75, 'triangle', 0.07, 80); scheduleTone(audio, 1046, 130, 'triangle', 0.08, 160); }
+      else if(ev==='error'){ scheduleTone(audio, 240, 120, 'sawtooth', 0.065, 0); scheduleTone(audio, 190, 150, 'sawtooth', 0.065, 125); }
     });
   }
   function pulseClass(el, cls, ms){
@@ -1271,43 +1103,23 @@ const ANB_FX = (() => {
     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
     setTimeout(()=>el.classList.remove(cls), ms);
   }
-  function micro(ev, el=null){
-    playSound(ev);
-    if(ev==='tab'&&el){
-      const cls = state.style==='slide' ? 'anb-slide-enter' : (state.style==='zoom' ? 'anb-zoom-enter' : 'anb-tab-enter');
-      pulseClass(el, cls, 240);
-    } else if(ev==='tap'&&el){
-      pulseClass(el, 'anb-fx-pop', 250);
-    }
-  }
+  function micro(ev, el=null){ playSound(ev); if(ev==='tab'&&el) pulseClass(el,'anb-tab-enter',220); }
   function status(kind, el=null){
     playSound(kind);
     if(!el) return;
-    if(kind==='success'||kind==='sync'||kind==='unlock'||kind==='save'||kind==='export'||kind==='chime') pulseClass(el,'anb-fx-success',580);
-    else if(kind==='error'||kind==='delete'||kind==='warning') pulseClass(el,'anb-fx-error',340);
-    else if(kind==='notify') pulseClass(el,'anb-fx-pop',280);
+    if(kind==='success'||kind==='sync') pulseClass(el,'anb-fx-success',560);
+    else if(kind==='error') pulseClass(el,'anb-fx-error',300);
   }
-  function syncControls(){
+  function syncButtons(){
     const bs = document.getElementById('btnFxSound');
     const bm = document.getElementById('btnFxMotion');
-    const pk = document.getElementById('fxSoundPack');
-    const st = document.getElementById('fxAnimStyle');
-    const vl = document.getElementById('fxVolume');
-    const vlbl = document.getElementById('fxVolumeLbl');
     if(bs){ bs.textContent = state.sound ? '🔊 Som: Ligado' : '🔇 Som: Desligado'; bs.className = 'btn ' + (state.sound ? 'primary' : 'ghost'); }
     if(bm){ bm.textContent = state.motion ? '✨ Animações: Ligadas' : '⏸ Animações: Desligadas'; bm.className = 'btn ' + (state.motion ? 'primary' : 'ghost'); }
-    if(pk) pk.value = state.pack;
-    if(st) st.value = state.style;
-    if(vl) vl.value = String(Math.round(state.volume * 100));
-    if(vlbl) vlbl.textContent = Math.round(state.volume * 100) + '%';
   }
-  function setSound(v){ state.sound = Boolean(v); localStorage.setItem(SOUND_KEY, state.sound?'1':'0'); syncControls(); if(state.sound) micro('tap'); }
-  function setMotion(v){ state.motion = Boolean(v); localStorage.setItem(MOTION_KEY, state.motion?'1':'0'); applyMotionClass(); syncControls(); }
-  function setPack(v){ state.pack = v || 'suave'; localStorage.setItem(PACK_KEY, state.pack); syncControls(); micro('sync'); }
-  function setStyle(v){ state.style = v || 'suave'; localStorage.setItem(STYLE_KEY, state.style); applyMotionClass(); syncControls(); pulseClass(document.querySelector('.view.active'), 'anb-tab-enter', 250); }
-  function setVolume(pct){ const n = Math.min(100, Math.max(10, Number(pct) || 75)); state.volume = n / 100; localStorage.setItem(VOL_KEY, String(n)); syncControls(); playSound('tap'); }
+  function setSound(v){ state.sound = Boolean(v); localStorage.setItem(SOUND_KEY, state.sound?'1':'0'); syncButtons(); if(state.sound) micro('tap'); }
+  function setMotion(v){ state.motion = Boolean(v); localStorage.setItem(MOTION_KEY, state.motion?'1':'0'); applyMotionClass(); syncButtons(); }
   function init(){
-    applyMotionClass(); syncControls();
+    applyMotionClass(); syncButtons();
     const firstUnlock = () => { unlock(); window.removeEventListener('pointerdown', firstUnlock); window.removeEventListener('keydown', firstUnlock); };
     window.addEventListener('pointerdown', firstUnlock, {passive:true});
     window.addEventListener('keydown', firstUnlock, {passive:true});
@@ -1318,13 +1130,10 @@ const ANB_FX = (() => {
       if(!btn.dataset.noTapSound) playSound('tap');
     }, {passive:true});
   }
-  return { init, micro, status, setSound, setMotion, setPack, setStyle, setVolume, unlock, getState:()=>({...state}) };
+  return { init, micro, status, setSound, setMotion, unlock, getState:()=>({...state}) };
 })();
 function toggleFxSound(){ ANB_FX.setSound(!ANB_FX.getState().sound); }
 function toggleFxMotion(){ ANB_FX.setMotion(!ANB_FX.getState().motion); }
-function setFxSoundPack(v){ ANB_FX.setPack(v); }
-function setFxAnimStyle(v){ ANB_FX.setStyle(v); }
-function setFxVolume(v){ ANB_FX.setVolume(v); }
 
 /* ===== Storage & helpers ===== */
 const __mem={};
@@ -1435,7 +1244,7 @@ document.getElementById('qList').addEventListener('click',e=>{const a=e.target.d
 document.getElementById('qList').addEventListener('change',e=>{if(e.target.dataset.st===undefined)return;const l=readQ(),o=l.find(x=>x.id===e.target.closest('[data-id]').dataset.id);if(o){o.status=e.target.value;lsSet('anb_v4_quotes',JSON.stringify(l));rQ()}});
 
 let cur=null;
-function showPDF(o){cur=o;const p=getPrefs(),c=readClients().find(x=>x.id===o.client)||{},logo=document.getElementById('brandLogo').src||window.__defaultLogo||'';const direto=o.modo==='direto',rows=o.items.map(x=>direto?`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td></tr>`:`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td><td class="r">${R$(x.p)}</td><td class="r">${R$(qty(x)*(x.p||0))}</td></tr>`).join('');document.getElementById('pdfPaper').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b4f80;padding-bottom:12px">${logo?`<img src="${logo}" style="height:80px">`:''}<div style="text-align:right"><h1>${String(o.id||'').startsWith('es_')?'ESBOÇO':'ORÇAMENTO'}</h1><b>${E(o.num)}</b><br><small>${o.date.split('-').reverse().join('/')} · ${E(o.val)}</small></div></div><p><b>${E(p.companyName||'ANB PLAN')}</b> — ${E(p.companyActivity||'Construções Inteligentes')}</p><p><b>Cliente:</b> ${E(c.name||'-')}</p><table><tr><th>Descrição</th><th>Un</th><th>Qtd</th>${direto?'':'<th class="r">Unitário</th><th class="r">Subtotal</th>'}</tr>${rows}</table><div class="tot">TOTAL: ${R$(o.total)}</div>`;document.getElementById('pdfBox').classList.add('on')}
+function showPDF(o){cur=o;const p=getPrefs(),c=readClients().find(x=>x.id===o.client)||{},logo=document.getElementById('brandLogo').src||window.__defaultLogo||'';const direto=o.modo==='direto',rows=o.items.map(x=>direto?`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td></tr>`:`<tr><td>${E(x.d)}</td><td>${E(x.u)}</td><td>${qty(x)}</td><td class="r">${R$(x.p)}</td><td class="r">${R$(qty(x)*(x.p||0))}</td></tr>`).join('');document.getElementById('pdfPaper').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b4f80;padding-bottom:12px">${logo?`<img src="${logo}" style="height:80px">`:''}<div style="text-align:right"><h1>${String(o.id||'').startsWith('es_')?'ESBOÇO':'ORÇAMENTO'}</h1><b>${E(o.num)}</b><br><small>${o.date.split('-').reverse().join('/')} · ${E(o.val)}</small></div></div><p><b>${E(p.companyName||'ANB PLAN')}</b> — ${E(p.companyActivity||'Construções Inteligentes')}</p><p><b>Cliente:</b> ${E(c.name||'-')}</p><table><tr><th>Descrição</th><th>Un</th><th>Qtd</th>${direto?'':'<th class="r">Unitário</th><th class="r">Subtotal</th>'}</tr>${rows}</table><div class="tot">TOTAL: ${R$(o.total)}</div>${o.notes&&String(o.notes).trim()?`<div style="margin-top:18px;padding:12px 14px;border:1px solid #d5e2ee;border-left:4px solid #0b4f80;border-radius:4px;background:#f7fafd"><b style="color:#0b4f80;font-size:11px;text-transform:uppercase;letter-spacing:0.04em">Observações</b><div style="margin-top:4px;white-space:pre-wrap;color:#222">${E(o.notes)}</div></div>`:''}`;document.getElementById('pdfBox').classList.add('on')}
 function ld(src,ok){return new Promise((res,rej)=>{if(ok()){res();return}const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function pdfDown(){toast('Gerando PDF...');try{await ld('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);await ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);const el=document.getElementById('pdfPaper'),cv=await html2canvas(el,{scale:2,backgroundColor:'#fff'}),d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),w=210,h=cv.height*w/cv.width,img=cv.toDataURL('image/jpeg',.92);for(let y=0;y<h;y+=297){if(y)d.addPage();d.addImage(img,'JPEG',0,-y,w,h)}d.save((cur.num||'orcamento')+'.pdf');toast('PDF baixado.')}catch(e){toast('Use Imprimir para salvar em PDF.',true)}}
 function waLink(o,c){const p=getPrefs(),d=String((c&&c.phone)||'').replace(/\D/g,''),n=d.length>=10&&d.length<=11?'55'+d:d;return 'https://wa.me/'+n+'?text='+encodeURIComponent(`Olá, ${c?c.name:''}! Orçamento ${o.num} (${p.companyName||'ANB PLAN'}) — Total: ${R$(o.total)}.`)}
