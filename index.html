@@ -2061,10 +2061,68 @@ function mcRender(){
 }
 function impRun(){const lines=document.getElementById('impTxt').value.split(/\r?\n/).filter(Boolean);const cur=readCat();lines.forEach((l,i)=>{const c=l.split(';').map(x=>x.trim());if(c[0])cur.push({id:'mat_i'+Date.now()+'_'+i,name:c[0],un:c[1]||'un',cost:parseFloat(c[2])||0,category:c[3]||'Outro'})});writeCat(cur);renderCatMat();toast('Importado.')}
 
-function fromQ(){const o=readQ().find(x=>x.id===document.getElementById('fQuote').value);if(o){document.getElementById('fDesc').value='Orçamento '+o.num;document.getElementById('fVal').value=o.total;document.getElementById('fType').value='Receita'}}
-function toggleFinStatus(id){const l=readF(),it=l.find(y=>y.id===id);if(!it)return;it.s=it.s==='Pago'?'Pendente':'Pago';W('anb_v4_fin',l);rF();dashRefresh();if(typeof rRel==='function')rRel();toast('Status alterado para '+it.s+'.')}
-function saveF(ev){ev.preventDefault();const l=readF();l.unshift({id:'f_'+Date.now(),t:document.getElementById('fType').value,s:document.getElementById('fStat').value,d:document.getElementById('fDesc').value,v:+document.getElementById('fVal').value,dt:document.getElementById('fDate').value});W('anb_v4_fin',l);document.getElementById('fForm').reset();rF();dashRefresh();toast('Lançamento salvo.')}
-function rF(){const dtEl=document.getElementById('fDate');if(dtEl&&!dtEl.value)dtEl.value=new Date().toISOString().slice(0,10);const l=readF(),sm=(t,s)=>l.filter(x=>x.t===t&&x.s===s).reduce((a,x)=>a+x.v,0),rec=sm('Receita','Pago'),des=sm('Despesa','Pago');document.getElementById('fQuote').innerHTML='<option value="">Sem vínculo</option>'+readQ().map(o=>`<option value="${o.id}">${E(o.num)} — ${R$(o.total)}</option>`).join('');document.getElementById('fRec').textContent=R$(rec);document.getElementById('fDes').textContent=R$(des);document.getElementById('fSal').textContent=R$(rec-des);document.getElementById('fAre').textContent=R$(sm('Receita','Pendente'));document.getElementById('fList').innerHTML=l.length?l.map(x=>`<article class="client-item"><div class="client-item-top"><strong>${E(x.d)}</strong><span class="client-type">${R$(x.v)}</span></div><div class="client-actions"><button type="button" onclick="toggleFinStatus('${x.id}')">${x.s==='Pago'?'✓ Pago':'○ Pendente'}</button><button type="button" class="danger" onclick="W('anb_v4_fin',readF().filter(y=>y.id!=='${x.id}'));rF();dashRefresh()">Excluir</button></div></article>`).join(''):'<div class="client-empty">Sem lançamentos.</div>'}
+/* Helper de data local (corrige o bug UTC-3 após 21h) */
+function localToday(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function localMonth(){
+  return localToday().slice(0, 7);
+}
+
+function fromQ(){
+  const o = readQ().find(x => x.id === document.getElementById('fQuote').value);
+  if(o){
+    document.getElementById('fDesc').value = 'Orçamento ' + o.num;
+    document.getElementById('fVal').value = o.total;
+    document.getElementById('fType').value = 'Receita';
+  }
+}
+function toggleFinStatus(id){
+  const l = readF(), it = l.find(y => y.id === id);
+  if(!it) return;
+  it.s = it.s === 'Pago' ? 'Pendente' : 'Pago';
+  W('anb_v4_fin', l);
+  rF();
+  dashRefresh();
+  if(typeof rRel === 'function') rRel();
+  toast('Status alterado para ' + it.s + '.');
+}
+function saveF(ev){
+  ev.preventDefault();
+  const l = readF();
+  const rawVal = String(document.getElementById('fVal').value || '0').replace(',', '.');
+  const dtVal = document.getElementById('fDate').value || localToday();
+  l.unshift({
+    id: 'f_' + Date.now(),
+    t: document.getElementById('fType').value,
+    s: document.getElementById('fStat').value,
+    d: document.getElementById('fDesc').value,
+    v: Number(rawVal) || 0,
+    dt: dtVal
+  });
+  W('anb_v4_fin', l);
+  document.getElementById('fForm').reset();
+  rF();
+  dashRefresh();
+  if(typeof rRel === 'function') rRel();
+  toast('Lançamento salvo.');
+}
+function rF(){
+  const dtEl = document.getElementById('fDate');
+  if(dtEl && !dtEl.value) dtEl.value = localToday();
+  const l = readF();
+  const sm = (t, s) => l.filter(x => x.t === t && x.s === s).reduce((a, x) => a + (Number(x.v) || 0), 0);
+  const rec = sm('Receita', 'Pago'), des = sm('Despesa', 'Pago');
+  document.getElementById('fQuote').innerHTML = '<option value="">Sem vínculo</option>' + readQ().map(o => `<option value="${o.id}">${E(o.num)} — ${R$(o.total)}</option>`).join('');
+  document.getElementById('fRec').textContent = R$(rec);
+  document.getElementById('fDes').textContent = R$(des);
+  document.getElementById('fSal').textContent = R$(rec - des);
+  document.getElementById('fAre').textContent = R$(sm('Receita', 'Pendente'));
+  document.getElementById('fList').innerHTML = l.length
+    ? l.map(x => `<article class="client-item"><div class="client-item-top"><strong>${E(x.d)}</strong><span class="client-type">${R$(x.v)}</span></div><div class="client-actions"><button type="button" onclick="toggleFinStatus('${x.id}')">${x.s === 'Pago' ? '✓ Pago' : '○ Pendente'}</button><button type="button" class="danger" onclick="W('anb_v4_fin',readF().filter(y=>y.id!=='${x.id}'));rF();dashRefresh();if(typeof rRel==='function')rRel()">Excluir</button></div></article>`).join('')
+    : '<div class="client-empty">Sem lançamentos.</div>';
+}
 
 function saveAg(ev){ev.preventDefault();const l=readAg();l.push({id:'a_'+Date.now(),t:document.getElementById('agTitle').value,d:document.getElementById('agDate').value,h:document.getElementById('agTime').value,c:document.getElementById('agClient').value,p:document.getElementById('agPlace').value});lsSet('anb_v4_agenda',JSON.stringify(l));document.getElementById('agForm').reset();rAg();toast('Agendado.')}
 function rAg(){const l=readAg().sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));document.getElementById('agCount').textContent=l.length+' registro(s)';document.getElementById('agList').innerHTML=l.length?l.map(a=>`<article class="client-item"><div class="client-item-top"><strong>${E(a.t)}</strong><span class="client-type">${a.d.split('-').reverse().join('/')}</span></div><div class="client-actions"><button type="button" class="danger" onclick="lsSet('anb_v4_agenda',JSON.stringify(readAg().filter(x=>x.id!=='${a.id}')));rAg()">Excluir</button></div></article>`).join(''):'<div class="client-empty">Sem compromissos.</div>';dashRefresh()}
@@ -2095,48 +2153,83 @@ function rRel(){
 function allR(){rM();rF();rRel();rA();updateActivity()}
 function updateActivity(){const root=document.getElementById('activity');if(!root)return;const items=readQ().slice(0,5).map(o=>`<div><b>Orçamento ${E(o.num)}</b>${R$(o.total)} · ${E(o.status)}</div>`);root.innerHTML=items.length?items.join(''):'<div><b>Sistema preparado</b>Aguardando cadastros.</div>'}
 function updDash(){dashRefresh()}
-function dashRefresh(){const f=readF(),q=readQ(),os=readOS(),mk0=new Date().toISOString().slice(0,7),today=new Date().toISOString().slice(0,10),sum=(t,s,m)=>f.filter(x=>x.t===t&&x.s===s&&(!m||(x.dt||'').slice(0,7)===m)).reduce((a,x)=>a+(Number(x.v)||0),0);const S=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v};S('sOrc',q.length);S('kOrcHint',q.filter(x=>x.status==='Pendente').length+' pendente(s)');const run=os.filter(x=>x.status==='Em execução').length,wait=os.filter(x=>x.status==='Aguardando programação').length,done=os.filter(x=>x.status==='Concluída').length;S('sObras',run);S('stWait',wait);S('stRun',run);S('stDone',done);S('kRec',R$(sum('Receita','Pago',mk0)));S('kAre',R$(sum('Receita','Pendente')));S('sAgenda',readAg().filter(x=>x.d>=today).length);S('sClientes',readClients().length);S('dUpd','· '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
-  const osTot=Math.max(os.length,1);
-  const bw1=document.getElementById('bw1'),bw2=document.getElementById('bw2'),bw3=document.getElementById('bw3');
-  if(bw1) bw1.style.width=Math.round((wait/osTot)*100)+'%';
-  if(bw2) bw2.style.width=Math.round((run/osTot)*100)+'%';
-  if(bw3) bw3.style.width=Math.round((done/osTot)*100)+'%';
-  const agEl=document.getElementById('dashAgenda');
+function dashRefresh(){
+  const f = readF(), q = readQ(), os = readOS();
+  const mk0 = localMonth(), today = localToday();
+  const sum = (t, s, m) => f.filter(x => x.t === t && x.s === s && (!m || String(x.dt || '').trim().slice(0, 7) === m)).reduce((a, x) => a + (Number(x.v) || 0), 0);
+  const S = (i, v) => { const e = document.getElementById(i); if(e) e.textContent = v; };
+  S('sOrc', q.length);
+  S('kOrcHint', q.filter(x => x.status === 'Pendente').length + ' pendente(s)');
+  const run = os.filter(x => x.status === 'Em execução').length;
+  const wait = os.filter(x => x.status === 'Aguardando programação').length;
+  const done = os.filter(x => x.status === 'Concluída').length;
+  S('sObras', run); S('stWait', wait); S('stRun', run); S('stDone', done);
+  S('kRec', R$(sum('Receita', 'Pago', mk0)));
+  S('kAre', R$(sum('Receita', 'Pendente')));
+  S('sAgenda', readAg().filter(x => x.d >= today).length);
+  S('sClientes', readClients().length);
+  S('dUpd', '· ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
+  const osTot = Math.max(os.length, 1);
+  const bw1 = document.getElementById('bw1'), bw2 = document.getElementById('bw2'), bw3 = document.getElementById('bw3');
+  if(bw1) bw1.style.width = Math.round((wait / osTot) * 100) + '%';
+  if(bw2) bw2.style.width = Math.round((run / osTot) * 100) + '%';
+  if(bw3) bw3.style.width = Math.round((done / osTot) * 100) + '%';
+  const agEl = document.getElementById('dashAgenda');
   if(agEl){
-    const up=readAg().filter(x=>x.d>=today).sort((a,b)=>(a.d+(a.h||'')).localeCompare(b.d+(b.h||''))).slice(0,4);
-    agEl.innerHTML=up.length?'<div class="activity">'+up.map(a=>`<div><b>${E(a.t)}</b>${(a.d||'').split('-').reverse().join('/')}${a.h?' · '+E(a.h):''}${a.p?' · '+E(a.p):''}</div>`).join('')+'</div>':'<div class="empty"><b>Nenhum compromisso</b>Os próximos compromissos aparecerão aqui.</div>';
+    const up = readAg().filter(x => x.d >= today).sort((a, b) => (a.d + (a.h || '')).localeCompare(b.d + (b.h || ''))).slice(0, 4);
+    agEl.innerHTML = up.length
+      ? '<div class="activity">' + up.map(a => `<div><b>${E(a.t)}</b>${(a.d || '').split('-').reverse().join('/')}${a.h ? ' · ' + E(a.h) : ''}${a.p ? ' · ' + E(a.p) : ''}</div>`).join('') + '</div>'
+      : '<div class="empty"><b>Nenhum compromisso</b>Os próximos compromissos aparecerão aqui.</div>';
   }
   renderDashCharts(f, q);
 }
 function renderDashCharts(f, q){
-  const barEl=document.getElementById('dBar'), donEl=document.getElementById('dDon');
+  const barEl = document.getElementById('dBar'), donEl = document.getElementById('dDon');
   if(barEl){
-    const now=new Date(), months=[];
-    for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),lbl:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')});}
-    const vals=months.map(m=>{const r=f.filter(x=>x.t==='Receita'&&x.s==='Pago'&&(x.dt||'').slice(0,7)===m.k).reduce((a,x)=>a+(Number(x.v)||0),0);const d=f.filter(x=>x.t==='Despesa'&&x.s==='Pago'&&(x.dt||'').slice(0,7)===m.k).reduce((a,x)=>a+(Number(x.v)||0),0);return{lbl:m.lbl,r,d};});
-    const maxV=Math.max(100,...vals.map(v=>Math.max(v.r,v.d)));
-    const W=520,H=160,padB=24,gw=W/6;
-    let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
-    vals.forEach((v,i)=>{
-      const rh=Math.max(2,Math.round((v.r/maxV)*(H-padB-16))), dh=Math.max(2,Math.round((v.d/maxV)*(H-padB-16)));
-      const x=i*gw+14;
-      svg+=`<rect class="dbar" x="${x}" y="${H-padB-rh}" width="22" height="${rh}" rx="5" fill="#12c99a" style="animation-delay:${i*55}ms"><title>Receitas: ${R$(v.r)}</title></rect>`;
-      svg+=`<rect class="dbar" x="${x+26}" y="${H-padB-dh}" width="22" height="${dh}" rx="5" fill="#f16d7a" style="animation-delay:${i*55+25}ms"><title>Despesas: ${R$(v.d)}</title></rect>`;
-      svg+=`<text x="${x+24}" y="${H-6}" text-anchor="middle" fill="#8aa7c2" font-size="11">${E(v.lbl)}</text>`;
+    const now = new Date(), months = [];
+    for(let i = 5; i >= 0; i--){
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push({
+        k: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+        lbl: d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
+      });
+    }
+    const vals = months.map(m => {
+      const r = f.filter(x => x.t === 'Receita' && x.s === 'Pago' && String(x.dt || '').trim().slice(0, 7) === m.k).reduce((a, x) => a + (Number(x.v) || 0), 0);
+      const d = f.filter(x => x.t === 'Despesa' && x.s === 'Pago' && String(x.dt || '').trim().slice(0, 7) === m.k).reduce((a, x) => a + (Number(x.v) || 0), 0);
+      return { lbl: m.lbl, r, d };
     });
-    svg+='</svg><div class="dl"><span><i style="background:#12c99a"></i>Receitas pagas</span><span><i style="background:#f16d7a"></i>Despesas pagas</span></div>';
-    barEl.innerHTML=svg;
+    const maxV = Math.max(100, ...vals.map(v => Math.max(v.r, v.d)));
+    const W = 520, H = 160, padB = 24, gw = W / 6;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+    vals.forEach((v, i) => {
+      const rh = Math.max(2, Math.round((v.r / maxV) * (H - padB - 16)));
+      const dh = Math.max(2, Math.round((v.d / maxV) * (H - padB - 16)));
+      const x = i * gw + 14;
+      svg += `<rect class="dbar" x="${x}" y="${H - padB - rh}" width="22" height="${rh}" rx="5" fill="#12c99a" style="animation-delay:${i * 55}ms"><title>Receitas: ${R$(v.r)}</title></rect>`;
+      svg += `<rect class="dbar" x="${x + 26}" y="${H - padB - dh}" width="22" height="${dh}" rx="5" fill="#f16d7a" style="animation-delay:${i * 55 + 25}ms"><title>Despesas: ${R$(v.d)}</title></rect>`;
+      svg += `<text x="${x + 24}" y="${H - 6}" text-anchor="middle" fill="#8aa7c2" font-size="11">${E(v.lbl)}</text>`;
+    });
+    svg += '</svg><div class="dl"><span><i style="background:#12c99a"></i>Receitas pagas</span><span><i style="background:#f16d7a"></i>Despesas pagas</span></div>';
+    barEl.innerHTML = svg;
   }
   if(donEl){
-    const st=[{k:'Pendente',c:'#f5a623'},{k:'Aprovado',c:'#12c99a'},{k:'Recusado',c:'#f16d7a'}].map(s=>({...s,n:q.filter(x=>x.status===s.k).length}));
-    const totQ=st.reduce((a,s)=>a+s.n,0);
-    if(!totQ){ donEl.innerHTML='<div class="empty"><b>Sem orçamentos</b>Os status aparecerão aqui.</div>'; }
-    else {
-      const r=48,C=2*Math.PI*r; let off=0;
-      let svg='<svg viewBox="0 0 130 130" style="width:130px;height:130px;margin:0 auto;display:block;transform:rotate(-90deg)">';
-      st.forEach(s=>{ if(!s.n) return; const len=(s.n/totQ)*C; svg+=`<circle cx="65" cy="65" r="${r}" fill="none" stroke="${s.c}" stroke-width="16" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}"/>`; off+=len; });
-      svg+='</svg><div class="dl" style="justify-content:center">'+st.map(s=>`<span><i style="background:${s.c}"></i>${s.k}: ${s.n}</span>`).join('')+'</div>';
-      donEl.innerHTML=svg;
+    const st = [{ k: 'Pendente', c: '#f5a623' }, { k: 'Aprovado', c: '#12c99a' }, { k: 'Recusado', c: '#f16d7a' }].map(s => ({ ...s, n: q.filter(x => x.status === s.k).length }));
+    const totQ = st.reduce((a, s) => a + s.n, 0);
+    if(!totQ){
+      donEl.innerHTML = '<div class="empty"><b>Sem orçamentos</b>Os status aparecerão aqui.</div>';
+    } else {
+      const r = 48, C = 2 * Math.PI * r;
+      let off = 0;
+      let svg = '<svg viewBox="0 0 130 130" style="width:130px;height:130px;margin:0 auto;display:block;transform:rotate(-90deg)">';
+      st.forEach(s => {
+        if(!s.n) return;
+        const len = (s.n / totQ) * C;
+        svg += `<circle cx="65" cy="65" r="${r}" fill="none" stroke="${s.c}" stroke-width="16" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}"/>`;
+        off += len;
+      });
+      svg += '</svg><div class="dl" style="justify-content:center">' + st.map(s => `<span><i style="background:${s.c}"></i>${s.k}: ${s.n}</span>`).join('') + '</div>';
+      donEl.innerHTML = svg;
     }
   }
 }
